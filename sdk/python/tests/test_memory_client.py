@@ -90,6 +90,27 @@ class TestCaleraMemoryClient(unittest.TestCase):
         vars = memory.load_memory_variables({"input": "What was Apple's revenue?"})
         self.assertIn("AAPL FY23 Revenue", vars["history"])
 
+    @patch("urllib.request.urlopen")
+    def test_lattice_and_spaces(self, mock_urlopen):
+        mock_response = MagicMock()
+        mock_response.read.return_value = json.dumps({
+            "status": "OK",
+            "space_id": "test_space",
+            "associations": ["NVDA Blackwell ramped"]
+        }).encode("utf-8")
+        mock_response.__enter__.return_value = mock_response
+        mock_urlopen.return_value = mock_response
+
+        client = CaleraMemoryClient()
+        space = client.spaces.create("test_space", description="Test Space")
+        self.assertEqual(space["space_id"], "test_space")
+
+        store_res = client.lattice.store("NVDA", "Blackwell ramped", space_id="test_space")
+        self.assertEqual(store_res["status"], "OK")
+
+        recall_res = client.lattice.recall("NVDA Blackwell", space_id="test_space")
+        self.assertEqual(recall_res["status"], "OK")
+
 
 if __name__ == "__main__":
     unittest.main()

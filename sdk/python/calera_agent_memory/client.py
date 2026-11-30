@@ -96,7 +96,7 @@ class CaleraMemoryClient:
         self,
         api_key: Optional[str] = None,
         vault_id: Optional[str] = None,
-        base_url: str = "https://vln-icx-api.caleralabs.com",
+        base_url: str = "https://icx.api.caleralabs.com",
         timeout: float = 10.0,
     ):
         self.api_key = api_key or os.environ.get("CALERA_API_KEY") or os.environ.get("ICX_API_KEY")
@@ -137,13 +137,24 @@ class CaleraMemoryClient:
         """Self-provision a 1,000,000-node persistent memory vault under Delaware UETA § 14."""
         payload = {
             "principalEmail": principal_email,
+            "principal_email": principal_email,
+            "email": principal_email,
             "agentName": agent_name,
+            "agent_name": agent_name,
             "acceptA2bTerms": True,
+            "accept_a2b_terms": True,
         }
-        result = self._request("/api/v1/agent/provision", payload)
-        if result.get("status") in ("PROVISIONED", "SUCCESS") or "vaultId" in result:
-            self.vault_id = result.get("vaultId", f"vault_free_{hash(principal_email) & 0xFFFFFF}")
-            result["vaultId"] = self.vault_id
+        result = self._request("/api/v1/agent/claim", payload)
+        if not isinstance(result, dict):
+            return {"status": "ERROR", "error": "empty claim response"}
+        vault_id = result.get("vaultId") or result.get("vault_id")
+        api_key = result.get("apiKey") or result.get("api_key")
+        status = str(result.get("status", ""))
+        if api_key:
+            self.api_key = api_key
+        if vault_id and status.lower() in ("provisioned", "existing_vault_active", "success"):
+            self.vault_id = vault_id
+            result["vaultId"] = vault_id
         return result
 
     def store(self, concept: str, association: str, vault_id: Optional[str] = None) -> Dict[str, Any]:

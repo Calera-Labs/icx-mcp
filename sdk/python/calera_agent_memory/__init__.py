@@ -3,5 +3,5 @@
 from .client import CaleraMemoryClient, CaleraClient
 from .langchain_memory import CaleraMemorySubstrate
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 __all__ = ["CaleraMemoryClient", "CaleraClient", "CaleraMemorySubstrate"]
