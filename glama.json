@@ -12,7 +12,7 @@
   "documentation": "https://icx.caleralabs.com/mcp-docs",
   "license": "Apache-2.0",
   "description": "Persistent long-term epistemic memory (1M free nodes) + deterministic USPTO/EPO/PCT PatentSec and CMS FY2027 MedCodeSec verification tools (0 nodes counted for official datasets).",
-  "version": "0.5.0",
+  "version": "1.4.1",
   "protocolVersion": "2026-07-28",
   "stateless": true,
   "transport": {
@@ -1088,7 +1088,7 @@
     },
     {
       "name": "patent_audit",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic USPTO/Global patent prosecution audit with ERR_NONEXISTENT_PATENT fabrication guard (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec Prosecution Audit",
@@ -1113,7 +1113,7 @@
     },
     {
       "name": "patent_claim_chart",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic Pennwalt All-Elements Rule and Norian closed-preamble claim limitation infringement check (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec Pennwalt Claim Chart",
@@ -1149,7 +1149,7 @@
     },
     {
       "name": "patent_deadline",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic USPTO 35 U.S.C. \u00a7 21(b) / 37 CFR \u00a7 1.7 statutory response deadline with weekend & federal holiday rollover (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec USPTO Statutory Deadline",
@@ -1178,7 +1178,7 @@
     },
     {
       "name": "patent_epo_deadline",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic EPO EPC Rules 126(2), 131(4), and 134(1) deadline calculator (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec EPO EPC Deadline",
@@ -1203,7 +1203,7 @@
     },
     {
       "name": "patent_epo_fees",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic EPO RFees Art. 2(1) and Rule 6/7a EUR fee schedule evaluator (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec EPO Fee Schedule",
@@ -1232,7 +1232,7 @@
     },
     {
       "name": "patent_pct_deadline",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic WIPO PCT 30/31-month national-phase deadline calculator under Rule 80.5 (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec WIPO PCT Deadline",
@@ -1257,7 +1257,7 @@
     },
     {
       "name": "patent_ptab_audit",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic PTAB IPR/PGR statutory bar, challenged-claim fee tier, and patent verification audit (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec PTAB IPR Audit",
@@ -1284,7 +1284,7 @@
     },
     {
       "name": "medcode_audit",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic CMS FY2026/FY2027 ICD-10-CM/PCS specificity, Excludes1/Excludes2 conflict, and AMA CPT boundary audit (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "MedCodeSec Code & Excludes1 Audit",
@@ -1312,7 +1312,7 @@
     },
     {
       "name": "medcode_ncci",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic CMS Medicare NCCI PTP bundling edit and MUE unit cap validation for public-domain HCPCS Level II procedures (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "MedCodeSec NCCI PTP & MUE Audit",
@@ -1341,7 +1341,7 @@
     },
     {
       "name": "medcode_drug_table",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic CMS Table of Drugs & Chemicals lookup and Chapter 19 Adverse Effect vs Poisoning vs Underdosing sequencing (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "MedCodeSec Drug Table Lookup",
@@ -1374,7 +1374,7 @@
     },
     {
       "name": "medcode_neoplasm",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic CMS Table of Neoplasms lookup and Chapter 2 sequencing verification (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "MedCodeSec Neoplasm Table Lookup",
@@ -1403,7 +1403,7 @@
     },
     {
       "name": "medcode_pcs",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "Deterministic 7-axis decomposition and validation of ICD-10-PCS inpatient procedure codes (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "MedCodeSec ICD-10-PCS Decomposition",
@@ -1428,7 +1428,7 @@
     },
     {
       "name": "medcode_scrub",
-      "version": "0.5.0",
+      "version": "1.4.1",
       "description": "End-to-end UB-04 / 837 claim scrub: Principal Dx, CC/MCC tier, HAC POA=N alerts, PCS validation, and NCCI checks (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "MedCodeSec UB-04/837 Claim Scrub",
