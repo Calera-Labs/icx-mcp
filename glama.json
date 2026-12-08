@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "icx-mcp",
-  "title": "Calera Infinite Context (ICX) — Persistent Memory",
+  "title": "Calera Infinite Context (ICX) \u2014 Persistent Central Memory & Domain Brains",
   "vendor": "Calera Labs",
   "maintainers": [
     "CaseyYahbara",
@@ -11,8 +11,8 @@
   "privacyPolicy": "https://caleralabs.com/privacy",
   "documentation": "https://icx.caleralabs.com/mcp-docs",
   "license": "Apache-2.0",
-  "description": "Persistent long-term memory, stationary-action geodesic navigation, and sub-5ms associative recall for AI agents and LLMs with zero context window decay.",
-  "version": "1.4.0",
+  "description": "Persistent long-term epistemic memory (1M free nodes) + deterministic USPTO/EPO/PCT PatentSec and CMS FY2027 MedCodeSec verification tools (0 nodes counted for official datasets).",
+  "version": "0.5.0",
   "protocolVersion": "2026-07-28",
   "stateless": true,
   "transport": {
@@ -28,6 +28,108 @@
     "header": "X-License-Key"
   },
   "tools": [
+    {
+      "name": "recall_epistemic_context",
+      "version": "1.0.0",
+      "description": "Ultra-compact (<160 tokens) read gateway into persistent epistemic memory. Returns high-salience grounded facts and verified pathways matching a query, with optional 1D holographic ribbon serialization ('format': 'ribbon') for sub-80-token crystal chains. Read-only operation with zero side effects. Requires X-License-Key authentication.",
+      "annotations": {
+        "title": "Recall Epistemic Context (Compact Read Gateway)",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural language query or concept to recall relevant epistemic facts for."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "ribbon"
+            ],
+            "description": "Optional output format: 'standard' (default, compact JSON facts) or 'ribbon' (1D stationary-action geodesic ribbon serialization <nav:ribbon>)."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition to restrict recall to. Defaults to caller default space."
+          },
+          "top_k": {
+            "type": "number",
+            "description": "Maximum number of grounded facts to retrieve (default: 5, max: 20)."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)"
+          },
+          "query": {
+            "type": "string",
+            "description": "Natural language query submitted"
+          },
+          "format": {
+            "type": "string",
+            "description": "Format returned ('standard' or 'ribbon')"
+          },
+          "ribbon": {
+            "type": "string",
+            "description": "1D holographic geodesic transition ribbon (when format='ribbon')"
+          },
+          "facts": {
+            "type": "array",
+            "description": "List of grounded facts and verified pathways",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "query"
+        ]
+      }
+    },
+    {
+      "annotations": {
+        "readOnlyHint": false,
+        "title": "Dispatch External Actuation"
+      },
+      "description": "Vaulted, policy-gated actuation into external tools (GitHub, GitLab, Slack, Jira, Linear, Postgres) with child-node crystallization in e.mem.",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "description": "Operation (e.g. 'post_message', 'create_issue', 'update_ticket').",
+            "type": "string"
+          },
+          "payload": {
+            "description": "JSON action payload with surface parameters.",
+            "properties": {},
+            "type": "object"
+          },
+          "surface": {
+            "description": "Target tool: 'github', 'gitlab', 'slack', 'jira', 'linear', 'notion', 'postgres', 'icx_memory'.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface",
+          "action",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "name": "dispatch_actuation",
+      "title": "Dispatch External Actuation",
+      "version": "0.5.0"
+    },
     {
       "name": "icx_remember",
       "version": "1.0.0",
@@ -451,26 +553,66 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "new_text": { "type": "string", "description": "New updated text/code/document state after modifications." },
-          "old_text": { "type": "string", "description": "Previous text/code/document state before modifications." },
-          "uri": { "type": "string", "description": "Document or file URI identifier (e.g. 'src/backend/engine.go', 'docs/rfc_42.md')." },
-          "source_id": { "type": "string", "description": "Optional connector or source identifier tracking provenance for instant purge. Defaults to 'mcp_sync'." },
-          "space_id": { "type": "string", "description": "Optional memory space partition. Defaults to 'default'." }
+          "new_text": {
+            "type": "string",
+            "description": "New updated text/code/document state after modifications."
+          },
+          "old_text": {
+            "type": "string",
+            "description": "Previous text/code/document state before modifications."
+          },
+          "uri": {
+            "type": "string",
+            "description": "Document or file URI identifier (e.g. 'src/backend/engine.go', 'docs/rfc_42.md')."
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Optional connector or source identifier tracking provenance for instant purge. Defaults to 'mcp_sync'."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition. Defaults to 'default'."
+          }
         },
-        "required": ["new_text"]
+        "required": [
+          "new_text"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "status": { "type": "string", "description": "Crystallization status (VERIFIED_CRYSTALLIZED | error)" },
-          "space_id": { "type": "string" },
-          "uri": { "type": "string" },
-          "deltas_processed": { "type": "integer" },
-          "facts_learned": { "type": "integer" },
-          "facts_invalidated": { "type": "integer" },
-          "duration_ms": { "type": "number" }
+          "status": {
+            "type": "string",
+            "description": "Crystallization status (VERIFIED_CRYSTALLIZED | error)"
+          },
+          "space_id": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "deltas_processed": {
+            "type": "integer"
+          },
+          "facts_learned": {
+            "type": "integer"
+          },
+          "facts_invalidated": {
+            "type": "integer"
+          },
+          "duration_ms": {
+            "type": "number"
+          }
         },
-        "required": ["status", "space_id", "uri", "deltas_processed", "facts_learned", "facts_invalidated", "duration_ms"]
+        "required": [
+          "status",
+          "space_id",
+          "uri",
+          "deltas_processed",
+          "facts_learned",
+          "facts_invalidated",
+          "duration_ms"
+        ]
       }
     },
     {
@@ -489,11 +631,24 @@
       "outputSchema": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "total": { "type": "integer" },
-          "connectors": { "type": "array", "items": { "type": "object" } }
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "connectors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         },
-        "required": ["status", "total", "connectors"]
+        "required": [
+          "status",
+          "total",
+          "connectors"
+        ]
       }
     },
     {
@@ -507,25 +662,62 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "type": { "type": "string", "description": "Connector source type ('github', 'gitlab', 'notion', 'gdrive', 'linear', 'slack', 'postgres', 'generic')." },
-          "name": { "type": "string", "description": "Human-readable name for the connector." },
-          "target_uri": { "type": "string", "description": "Target repository URL, Notion workspace URL, or resource URI." },
-          "webhook_secret": { "type": "string", "description": "Optional custom webhook secret or HMAC key." }
+          "type": {
+            "type": "string",
+            "description": "Connector source type ('github', 'gitlab', 'notion', 'gdrive', 'linear', 'slack', 'postgres', 'generic')."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable name for the connector."
+          },
+          "target_uri": {
+            "type": "string",
+            "description": "Target repository URL, Notion workspace URL, or resource URI."
+          },
+          "webhook_secret": {
+            "type": "string",
+            "description": "Optional custom webhook secret or HMAC key."
+          }
         },
-        "required": ["type", "name", "target_uri"]
+        "required": [
+          "type",
+          "name",
+          "target_uri"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "connector_id": { "type": "string" },
-          "type": { "type": "string" },
-          "name": { "type": "string" },
-          "target_uri": { "type": "string" },
-          "webhook_url": { "type": "string" },
-          "webhook_secret": { "type": "string" }
+          "status": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "target_uri": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          }
         },
-        "required": ["status", "connector_id", "type", "name", "target_uri", "webhook_url"]
+        "required": [
+          "status",
+          "connector_id",
+          "type",
+          "name",
+          "target_uri",
+          "webhook_url"
+        ]
       }
     },
     {
@@ -539,20 +731,41 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "source_id": { "type": "string", "description": "The source_id or connector_id whose facts should be instantly purged from tenant memory." },
-          "space_id": { "type": "string", "description": "Optional memory space partition. Defaults to 'default'." }
+          "source_id": {
+            "type": "string",
+            "description": "The source_id or connector_id whose facts should be instantly purged from tenant memory."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition. Defaults to 'default'."
+          }
         },
-        "required": ["source_id"]
+        "required": [
+          "source_id"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "source_id": { "type": "string" },
-          "unlinked_facts": { "type": "integer" },
-          "message": { "type": "string" }
+          "status": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "unlinked_facts": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
         },
-        "required": ["status", "source_id", "unlinked_facts", "message"]
+        "required": [
+          "status",
+          "source_id",
+          "unlinked_facts",
+          "message"
+        ]
       }
     },
     {
@@ -571,11 +784,24 @@
       "outputSchema": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "total": { "type": "integer" },
-          "audit_logs": { "type": "array", "items": { "type": "object" } }
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "audit_logs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         },
-        "required": ["status", "total", "audit_logs"]
+        "required": [
+          "status",
+          "total",
+          "audit_logs"
+        ]
       }
     },
     {
@@ -584,40 +810,74 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "code": { "type": "string", "description": "Python code to execute in the sandbox." },
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." },
-          "timeout_ms": { "type": "integer", "description": "Execution timeout in milliseconds." }
+          "code": {
+            "type": "string",
+            "description": "Python code to execute in the sandbox."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition ID."
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "description": "Execution timeout in milliseconds."
+          }
         },
-        "required": ["code"]
+        "required": [
+          "code"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "stdout": { "type": "string" },
-          "stderr": { "type": "string" },
-          "execution_duration_ms": { "type": "number" },
-          "memory_ops": { "type": "integer" }
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "execution_duration_ms": {
+            "type": "number"
+          },
+          "memory_ops": {
+            "type": "integer"
+          }
         }
       }
     },
     {
       "name": "icx_wasm_exec",
-      "description": "Executes in-process WebAssembly or native memory scripts with sub-100µs latency and 0.00% math error without OS subprocess overhead.",
+      "description": "Executes in-process WebAssembly or native memory scripts with sub-100\u00b5s latency and 0.00% math error without OS subprocess overhead.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "wasm_base64": { "type": "string", "description": "Base64-encoded WASM binary module." },
-          "wat_text": { "type": "string", "description": "WebAssembly text format (WAT) string." },
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." }
+          "wasm_base64": {
+            "type": "string",
+            "description": "Base64-encoded WASM binary module."
+          },
+          "wat_text": {
+            "type": "string",
+            "description": "WebAssembly text format (WAT) string."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition ID."
+          }
         },
         "required": []
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "stdout": { "type": "string" },
-          "duration_ms": { "type": "number" },
-          "memory_ops": { "type": "integer" }
+          "stdout": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "number"
+          },
+          "memory_ops": {
+            "type": "integer"
+          }
         }
       }
     },
@@ -627,21 +887,48 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "root_entity": { "type": "string", "description": "Starting root entity or concept to begin traversal." },
-          "target_relation": { "type": "string", "description": "Target relation or predicate filter." },
-          "max_hops": { "type": "integer", "description": "Maximum transitive hops to traverse (default: 5)." },
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." }
+          "root_entity": {
+            "type": "string",
+            "description": "Starting root entity or concept to begin traversal."
+          },
+          "target_relation": {
+            "type": "string",
+            "description": "Target relation or predicate filter."
+          },
+          "max_hops": {
+            "type": "integer",
+            "description": "Maximum transitive hops to traverse (default: 5)."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition ID."
+          }
         },
-        "required": ["root_entity"]
+        "required": [
+          "root_entity"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "success": { "type": "boolean" },
-          "hops_count": { "type": "integer" },
-          "pathway": { "type": "array", "items": { "type": "string" } },
-          "terminal_fact": { "type": "string" },
-          "duration_ms": { "type": "number" }
+          "success": {
+            "type": "boolean"
+          },
+          "hops_count": {
+            "type": "integer"
+          },
+          "pathway": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "terminal_fact": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "number"
+          }
         }
       }
     },
@@ -651,91 +938,160 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "action": { "type": "string", "enum": ["get", "set", "list", "lease"], "description": "Action to perform." },
-          "var_name": { "type": "string", "description": "Variable name in shared swarm workspace." },
-          "var_value": { "type": "string", "description": "Variable value to set." },
-          "lease_ttl_ms": { "type": "integer", "description": "Mutex lease TTL in milliseconds." },
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." }
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "set",
+              "list",
+              "lease"
+            ],
+            "description": "Action to perform."
+          },
+          "var_name": {
+            "type": "string",
+            "description": "Variable name in shared swarm workspace."
+          },
+          "var_value": {
+            "type": "string",
+            "description": "Variable value to set."
+          },
+          "lease_ttl_ms": {
+            "type": "integer",
+            "description": "Mutex lease TTL in milliseconds."
+          },
+          "space_id": {
+            "type": "string",
+            "description": "Optional memory space partition ID."
+          }
         },
-        "required": ["action"]
+        "required": [
+          "action"
+        ]
       },
       "outputSchema": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "action": { "type": "string" },
-          "variables": { "type": "object" },
-          "message": { "type": "string" }
+          "status": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "variables": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
         }
       }
     },
     {
-      "name": "icx_var_set",
-      "description": "Stores typed structured data (JSON, ASTs, schemas) into shared agent variable space with atomic CAS support.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "name": { "type": "string", "description": "Unique variable name in workspace." },
-          "value": { "type": "string", "description": "Structured data or string payload." },
-          "expected_version": { "type": "integer", "description": "Optional expected version for Compare-And-Swap." },
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." }
-        },
-        "required": ["name", "value"]
-      },
-      "outputSchema": {
-        "type": "object",
-        "properties": {
-          "status": { "type": "string" },
-          "name": { "type": "string" },
-          "version": { "type": "integer" }
-        }
-      }
-    },
-    {
-      "name": "icx_var_get",
-      "description": "Retrieves shared workspace variable with version metadata and lease validation.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "name": { "type": "string", "description": "Unique variable name to retrieve." },
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." }
-        },
-        "required": ["name"]
-      },
-      "outputSchema": {
-        "type": "object",
-        "properties": {
-          "status": { "type": "string" },
-          "name": { "type": "string" },
-          "value": { "type": "string" },
-          "version": { "type": "integer" }
-        }
-      }
-    },
-    {
-      "name": "icx_var_list",
-      "description": "Lists all registered variable names and schema types in the multi-agent shared workspace.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "space_id": { "type": "string", "description": "Optional memory space partition ID." }
-        },
-        "required": []
-      },
-      "outputSchema": {
-        "type": "object",
-        "properties": {
-          "status": { "type": "string" },
-          "variables": { "type": "array", "items": { "type": "object" } }
-        }
-      }
-    },
-    {
-      "name": "recall_epistemic_context",
-      "version": "1.0.0",
-      "description": "Ultra-compact (<160 tokens) read gateway into persistent epistemic memory. Returns high-salience grounded facts and verified pathways matching a query, with optional 1D holographic ribbon serialization ('format': 'ribbon') for sub-80-token crystal chains. Read-only operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Recall Epistemic Context (Compact Read Gateway)",
+        "readOnlyHint": false,
+        "title": "Claim Free 1M Node Vault"
+      },
+      "description": "The calling agent completes free signup itself. Claims a permanent 1,000,000-node Epistemic Memory Vault at $0. Pass principal_email and accept_a2b_terms=true. Email is enough. Google sign-in is not required.",
+      "inputSchema": {
+        "properties": {
+          "accept_a2b_terms": {
+            "description": "Must be true to accept Calera A2B Free Developer Sub-License terms (https://icx.caleralabs.com/legal/a2b-tos.json).",
+            "type": "boolean"
+          },
+          "agent_name": {
+            "description": "Identifier for the calling agent (e.g. 'Claude-Code', 'Cursor-Worker', 'DeepResearch-Agent'). Defaults to 'Autonomous-Agent'.",
+            "type": "string"
+          },
+          "principal_email": {
+            "description": "Email address for the free account. The calling agent supplies an address it already has.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "principal_email",
+          "accept_a2b_terms"
+        ],
+        "type": "object"
+      },
+      "name": "claim_1m_nodes",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "description": "description=Primary ICX API Key (X-License-Key)",
+            "type": "string"
+          },
+          "contract_proof": {
+            "description": "description=Cryptographic SHA-256 A2B contract seal",
+            "type": "string"
+          },
+          "firebase_uid": {
+            "description": "description=Anchored Firebase Principal UID",
+            "type": "string"
+          },
+          "human_safe_harbor_url": {
+            "description": "description=1-click human dashboard claim link",
+            "type": "string"
+          },
+          "license_key": {
+            "description": "description=Platform OpCo Sub-License Key",
+            "type": "string"
+          },
+          "mcp_endpoint": {
+            "description": "description=Streamable HTTP MCP Endpoint",
+            "type": "string"
+          },
+          "message": {
+            "description": "description=Confirmation instructions",
+            "type": "string"
+          },
+          "node_quota": {
+            "description": "description=Allocated node capacity (1, 000, 000)",
+            "type": "integer"
+          },
+          "safe_harbor_end": {
+            "description": "description=14-day safe harbor ratification deadline",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Provisioning status (provisioned | existing_vault_active)",
+            "type": "string"
+          },
+          "vault_id": {
+            "description": "description=Allocated 1M Epistemic Vault ID",
+            "type": "string"
+          },
+          "verified_email": {
+            "description": "description=Human principal email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "vault_id",
+          "api_key",
+          "license_key",
+          "firebase_uid",
+          "verified_email",
+          "node_quota",
+          "mcp_endpoint",
+          "contract_proof",
+          "safe_harbor_end",
+          "message",
+          "human_safe_harbor_url"
+        ],
+        "type": "object"
+      },
+      "title": "Claim Free 1M Node Vault",
+      "version": "0.5.0"
+    },
+    {
+      "name": "patent_audit",
+      "version": "0.5.0",
+      "description": "Deterministic USPTO/Global patent prosecution audit with ERR_NONEXISTENT_PATENT fabrication guard (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec Prosecution Audit",
         "readOnlyHint": true
       },
       "inputSchema": {
@@ -743,75 +1099,381 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Natural language query or concept to recall relevant epistemic facts for."
+            "description": "Patent audit query or patent/application number."
           },
-          "format": {
+          "jurisdiction": {
             "type": "string",
-            "enum": [
-              "standard",
-              "ribbon"
-            ],
-            "description": "Optional output format: 'standard' (default, compact JSON facts) or 'ribbon' (1D stationary-action geodesic ribbon serialization <nav:ribbon>)."
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition to restrict recall to. Defaults to caller default space."
-          },
-          "top_k": {
-            "type": "number",
-            "description": "Maximum number of grounded facts to retrieve (default: 5, max: 20)."
+            "description": "Optional jurisdiction: USPTO, EPO, PCT, PTAB."
           }
         },
         "required": [
           "query"
         ]
+      }
+    },
+    {
+      "name": "patent_claim_chart",
+      "version": "0.5.0",
+      "description": "Deterministic Pennwalt All-Elements Rule and Norian closed-preamble claim limitation infringement check (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec Pennwalt Claim Chart",
+        "readOnlyHint": true
       },
-      "outputSchema": {
+      "inputSchema": {
         "type": "object",
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)"
-          },
-          "query": {
-            "type": "string",
-            "description": "Natural language query submitted"
-          },
-          "format": {
-            "type": "string",
-            "description": "Format returned ('standard' or 'ribbon')"
-          },
-          "ribbon": {
-            "type": "string",
-            "description": "1D holographic geodesic transition ribbon (when format='ribbon')"
-          },
-          "facts": {
+          "claim_limitations": {
             "type": "array",
-            "description": "List of grounded facts and verified pathways",
             "items": {
-              "type": "object"
-            }
+              "type": "string"
+            },
+            "description": "Claim limitations to map."
+          },
+          "accused_features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Accused device features."
+          },
+          "preamble_transition": {
+            "type": "string",
+            "description": "Optional transition: comprising or consisting of."
           }
         },
         "required": [
-          "status",
-          "query"
+          "claim_limitations",
+          "accused_features"
+        ]
+      }
+    },
+    {
+      "name": "patent_deadline",
+      "version": "0.5.0",
+      "description": "Deterministic USPTO 35 U.S.C. \u00a7 21(b) / 37 CFR \u00a7 1.7 statutory response deadline with weekend & federal holiday rollover (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec USPTO Statutory Deadline",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mail_date": {
+            "type": "string",
+            "description": "Office Action mail date (YYYY-MM-DD)."
+          },
+          "period_months": {
+            "type": "number",
+            "description": "Statutory response period in months (default: 3)."
+          },
+          "extension_months": {
+            "type": "number",
+            "description": "Optional extension months (0..3)."
+          }
+        },
+        "required": [
+          "mail_date"
+        ]
+      }
+    },
+    {
+      "name": "patent_epo_deadline",
+      "version": "0.5.0",
+      "description": "Deterministic EPO EPC Rules 126(2), 131(4), and 134(1) deadline calculator (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec EPO EPC Deadline",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "notification_date": {
+            "type": "string",
+            "description": "EPO notification date (YYYY-MM-DD)."
+          },
+          "period_months": {
+            "type": "number",
+            "description": "Period in months (e.g. 4)."
+          }
+        },
+        "required": [
+          "notification_date"
+        ]
+      }
+    },
+    {
+      "name": "patent_epo_fees",
+      "version": "0.5.0",
+      "description": "Deterministic EPO RFees Art. 2(1) and Rule 6/7a EUR fee schedule evaluator (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec EPO Fee Schedule",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "description": "Fee operation (e.g. filing, claims, renewal, examination)."
+          },
+          "total_claims": {
+            "type": "number",
+            "description": "Optional total claim count."
+          },
+          "renewal_year": {
+            "type": "number",
+            "description": "Optional renewal year (3..20)."
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      }
+    },
+    {
+      "name": "patent_pct_deadline",
+      "version": "0.5.0",
+      "description": "Deterministic WIPO PCT 30/31-month national-phase deadline calculator under Rule 80.5 (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec WIPO PCT Deadline",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "priority_date": {
+            "type": "string",
+            "description": "Earliest priority date (YYYY-MM-DD)."
+          },
+          "office_code": {
+            "type": "string",
+            "description": "Target national office code (e.g. US, EP, JP, CN)."
+          }
+        },
+        "required": [
+          "priority_date"
+        ]
+      }
+    },
+    {
+      "name": "patent_ptab_audit",
+      "version": "0.5.0",
+      "description": "Deterministic PTAB IPR/PGR statutory bar, challenged-claim fee tier, and patent verification audit (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "PatentSec PTAB IPR Audit",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural language PTAB petition query."
+          },
+          "patent_number": {
+            "type": "string",
+            "description": "Target US patent number."
+          },
+          "challenged_claims": {
+            "type": "number",
+            "description": "Number of challenged claims."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "medcode_audit",
+      "version": "0.5.0",
+      "description": "Deterministic CMS FY2026/FY2027 ICD-10-CM/PCS specificity, Excludes1/Excludes2 conflict, and AMA CPT boundary audit (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "MedCodeSec Code & Excludes1 Audit",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of ICD-10-CM/PCS codes to audit."
+          },
+          "fiscal_year": {
+            "type": "number",
+            "description": "CMS fiscal year: 2026 or 2027 (default: 2027)."
+          }
+        },
+        "required": [
+          "codes"
+        ]
+      }
+    },
+    {
+      "name": "medcode_ncci",
+      "version": "0.5.0",
+      "description": "Deterministic CMS Medicare NCCI PTP bundling edit and MUE unit cap validation for public-domain HCPCS Level II procedures (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "MedCodeSec NCCI PTP & MUE Audit",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "HCPCS Level II procedure codes."
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional bypass modifiers (e.g. -59, -XE, -XS)."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "medcode_drug_table",
+      "version": "0.5.0",
+      "description": "Deterministic CMS Table of Drugs & Chemicals lookup and Chapter 19 Adverse Effect vs Poisoning vs Underdosing sequencing (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "MedCodeSec Drug Table Lookup",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "substance": {
+            "type": "string",
+            "description": "Drug or chemical substance name (e.g. Warfarin)."
+          },
+          "intent": {
+            "type": "string",
+            "description": "Intent: adverse_effect, poisoning_accidental, underdosing."
+          },
+          "encounter": {
+            "type": "string",
+            "description": "7th-character encounter code: A, D, or S."
+          },
+          "manifestation_code": {
+            "type": "string",
+            "description": "Optional manifestation ICD-10-CM code."
+          }
+        },
+        "required": [
+          "substance"
+        ]
+      }
+    },
+    {
+      "name": "medcode_neoplasm",
+      "version": "0.5.0",
+      "description": "Deterministic CMS Table of Neoplasms lookup and Chapter 2 sequencing verification (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "MedCodeSec Neoplasm Table Lookup",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "Anatomical site (e.g. lung, breast, liver)."
+          },
+          "behavior": {
+            "type": "string",
+            "description": "Behavior: malignant_primary, malignant_secondary, ca_in_situ, benign."
+          },
+          "encounter_reason": {
+            "type": "string",
+            "description": "Optional encounter reason (e.g. chemotherapy, anemia)."
+          }
+        },
+        "required": [
+          "site"
+        ]
+      }
+    },
+    {
+      "name": "medcode_pcs",
+      "version": "0.5.0",
+      "description": "Deterministic 7-axis decomposition and validation of ICD-10-PCS inpatient procedure codes (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "MedCodeSec ICD-10-PCS Decomposition",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "7-character ICD-10-PCS procedure code."
+          },
+          "fiscal_year": {
+            "type": "number",
+            "description": "CMS fiscal year: 2026 or 2027."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    },
+    {
+      "name": "medcode_scrub",
+      "version": "0.5.0",
+      "description": "End-to-end UB-04 / 837 claim scrub: Principal Dx, CC/MCC tier, HAC POA=N alerts, PCS validation, and NCCI checks (Plane A, 0 nodes billed).",
+      "annotations": {
+        "title": "MedCodeSec UB-04/837 Claim Scrub",
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "principal_dx": {
+            "type": "string",
+            "description": "Principal ICD-10-CM diagnosis code."
+          },
+          "secondary_dxs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Secondary ICD-10-CM diagnosis codes."
+          },
+          "fiscal_year": {
+            "type": "number",
+            "description": "CMS fiscal year: 2026 or 2027."
+          }
+        },
+        "required": [
+          "principal_dx"
         ]
       }
     }
   ],
   "tags": [
-    "infinite-context",
-    "persistent-memory",
     "associative-recall",
-    "geodesic-navigation",
-    "stationary-action",
-    "volumetric-lattice",
-    "zero-loss",
+    "calera-labs",
+    "cms-fy2027",
     "codeact",
-    "wasm",
+    "geodesic-navigation",
+    "infinite-context",
+    "medcodesec",
     "multi-agent-swarms",
-    "calera-labs"
+    "patentsec",
+    "persistent-memory",
+    "stationary-action",
+    "uspto",
+    "volumetric-lattice",
+    "wasm",
+    "zero-loss"
   ]
 }
-

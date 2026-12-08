@@ -141,7 +141,7 @@ if (isMain) {
         'X-License-Key': config.licenseKey,
         'X-Space-ID': config.spaceId,
         'MCP-Protocol-Version': '2026-07-28',
-        'User-Agent': 'Calera-ICX-MCP-Node/1.4.0'
+        'User-Agent': 'Calera-ICX-MCP-Node/0.5.0'
       };
 
       if (payload && payload.method) {

@@ -1,32 +1,34 @@
 # Smithery MCP Server Manifest
 # https://smithery.ai/docs/config
+# Synced with https://icx.caleralabs.com/.well-known/mcp.json (v0.5.0, 31 tools)
 
 name: icx-mcp
-title: Calera Infinite Context (ICX) — Persistent Memory
-description: Persistent long-term memory, stationary-action geodesic navigation, and sub-5ms associative recall for AI agents and LLMs with zero context window decay.
+title: Calera Infinite Context (ICX) — Persistent Central Memory & Domain Brains
+description: Persistent long-term epistemic memory (1M free nodes) + deterministic USPTO/EPO/PCT PatentSec and CMS FY2027
+  MedCodeSec verification tools (0 nodes counted for official datasets).
 homepage: https://icx.caleralabs.com/mcp
 icon: https://caleralabs.com/assets/calera-labs-logo.svg
 license: Apache-2.0
 publisher: Calera Labs
 tags:
-  - infinite-context
-  - persistent-memory
-  - memory
-  - associative-recall
-  - geodesic-navigation
-  - stationary-action
-  - zero-loss
-  - volumetric-lattice
-  - calera-labs
-
-# Transport configuration (Streamable Remote HTTP / 2026-07-28 Stateless Core)
+- associative-recall
+- calera-labs
+- cms-fy2027
+- geodesic-navigation
+- infinite-context
+- medcodesec
+- memory
+- patentsec
+- persistent-memory
+- stationary-action
+- uspto
+- volumetric-lattice
+- zero-loss
 transport:
   type: http
   url: https://icx.caleralabs.com/mcp
-  protocolVersion: "2026-07-28"
+  protocolVersion: '2026-07-28'
   stateless: true
-
-# Authentication & Configuration Requirements (Smithery Session Config)
 configSchema:
   type: object
   properties:
@@ -40,12 +42,11 @@ configSchema:
       type: string
       title: Memory Space ID
       description: Optional memory partition space ID (e.g., 'default', 'project_alpha', 'legal_vault'). Defaults to 'default'.
-      default: "default"
+      default: default
       x-from:
         header: X-Space-ID
   required:
-    - licenseKey
-
+  - licenseKey
 config:
   type: object
   properties:
@@ -60,795 +61,1078 @@ config:
       type: string
       title: Memory Space Partition ID
       description: Optional memory partition space ID (e.g., 'default', 'project_alpha', 'legal_vault'). Defaults to 'default'.
-      default: "default"
+      default: default
       x-from:
         header: X-Space-ID
   required:
-    - X-License-Key
-
-# Certified 6-Tool Surface Area with Input & Output Schemas
+  - X-License-Key
 tools:
-  - name: icx_remember
-    version: 1.0.0
-    description: >-
-      Stores text documents, code snippets, architectural decisions, and factual knowledge into persistent long-term memory partitioned by space_id. Use this tool when saving important facts, project conventions, API keys, user preferences, or documentation for future sessions. Do NOT use for retrieving stored memory (use icx_recall_scoped for semantic QA, icx_search_facts for keyword lookup, or icx_quote_slot for verbatim quotes). Ingestion is additive and non-destructive: creates new memory nodes without overwriting or mutating existing records. Requires X-License-Key authentication.
-    annotations:
-      title: Memorize Document or Fact
-      readOnlyHint: false
-    inputSchema:
-      type: object
-      properties:
-        text:
-          type: string
-          description: The raw text, markdown document, code file, or factual statement to memorize (max ~500KB per call).
-        space_id:
-          type: string
-          description: Optional memory space partition (e.g. 'default', 'codebase_docs', 'contracts_v2', 'user_preferences'). Defaults to 'default'.
-        filename:
-          type: string
-          description: Optional filename or document title provenance tag (e.g. 'architecture.md', 'master_agreement.pdf') to track document origin.
-        family:
-          type: string
-          description: Optional document family grouping for deterministic verbatim register quoting (e.g. 'contract.indemnity', 'auth.tokens'). When set, allows verbatim retrieval via icx_quote_slot.
-      required:
-        - text
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Crystallization status (VERIFIED_STORED | error)
-        space_id:
-          type: string
-          description: Target memory space partition
-        filename:
-          type: string
-          description: Stored document identifier
-        family:
-          type: string
-          description: Document semantic family
-        learned_facts:
-          type: integer
-          description: Count of new simplicial facts learned
-        active_nodes:
-          type: integer
-          description: Total active nodes in memory space
-        bytes_ingested:
-          type: integer
-          description: Raw bytes stored in verbatim register
-        persisted_state:
-          type: string
-          description: Storage layer provenance
-      required:
-        - status
-        - space_id
-        - filename
-        - learned_facts
-        - active_nodes
-        - bytes_ingested
-        - persisted_state
-
-  - name: icx_recall_scoped
-    version: 1.0.0
-    description: >-
-      Performs semantic search across persistent long-term memory to retrieve grounded facts, relevant citations, and source documents matching a natural language question. Use this tool when answering questions about previously saved project specifications, codebase decisions, user preferences, or documents. Do NOT use for saving new facts (use icx_remember), do NOT use for raw keyword lookup (use icx_search_facts), and do NOT use for exact character-for-character verbatim quotes (use icx_quote_slot). Read-only operation with zero side effects. Requires X-License-Key authentication.
-    annotations:
-      title: Scoped Memory Recall
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Natural language question, concept, or search prompt to recall relevant facts for.
-        space_id:
-          type: string
-          description: Optional memory space partition to restrict recall to (e.g. 'default', 'codebase_docs'). Defaults to caller default space.
-        top_k:
-          type: number
-          description: "Maximum number of grounded facts to retrieve (default: 10, min: 1, max: 50)."
-        format:
-          type: string
-          enum: ["standard", "ribbon"]
-          description: "Optional output format: 'standard' (default, returns grounded facts JSON array) or 'ribbon' (1D stationary-action geodesic serialization <nav:ribbon premise=... target=... steps=... action=...>, reducing prompt injection tokens by >40%)."
-      required:
-        - query
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: "Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)"
-        query:
-          type: string
-          description: Natural language query submitted
-        space_id:
-          type: string
-          description: Target memory space partition
-        count:
-          type: integer
-          description: Number of grounded facts returned
-        format:
-          type: string
-          description: Format returned ('standard' or 'ribbon')
-        ribbon:
-          type: string
-          description: 1D holographic geodesic transition ribbon (when format='ribbon')
-        facts:
-          type: array
-          description: List of recalled grounded facts and citations
-          items:
-            type: object
-        total_in_space:
-          type: integer
-          description: Total nodes in active memory space
-      required:
-        - status
-        - query
-        - space_id
-        - count
-        - facts
-        - total_in_space
-
-  - name: icx_search_facts
-    version: 1.0.0
-    description: >-
-      Performs keyword and token search across persistent memory to discover entities, names, and matching terms within a memory space. Use this tool for entity exploration, keyword discovery, and locating specific identifiers or variables in memory. Do NOT use for answering natural language questions (use icx_recall_scoped), and do NOT use for writing data (use icx_remember). Read-only operation with zero side effects. Requires X-License-Key authentication.
-    annotations:
-      title: Search Simplicial Lattice Facts
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search keywords, entity names, or token substrings to look up across memory nodes.
-        space_id:
-          type: string
-          description: Optional memory space partition to search within. Defaults to caller default space.
-        limit:
-          type: number
-          description: "Maximum number of node matches to return (default: 20, min: 1, max: 100)."
-      required:
-        - query
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Search status
-        query:
-          type: string
-          description: Search keyword query
-        space_id:
-          type: string
-          description: Target memory space partition
-        count:
-          type: integer
-          description: Number of matching nodes found
-        matches:
-          type: array
-          description: Simplicial complex nodes matching search query
-          items:
-            type: object
-        total_in_space:
-          type: integer
-          description: Total nodes in active memory space
-      required:
-        - status
-        - query
-        - space_id
-        - count
-        - matches
-        - total_in_space
-
-  - name: icx_quote_slot
-    version: 1.0.0
-    description: >-
-      Retrieves exact character-for-character verbatim text and cryptographic SHA-256 hashes from document registers by document family and 1-based slot index without AI paraphrasing. Use this tool when exact contractual wording, statutory clauses, license keys, or immutable code revisions must be quoted verbatim without AI modification. Do NOT use for semantic question answering (use icx_recall_scoped), and do NOT use for keyword exploration (use icx_search_facts). Read-only operation with zero side effects. Requires X-License-Key authentication.
-    annotations:
-      title: Verbatim Register Quoting
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        family:
-          type: string
-          description: Document family identifier specified during ingestion (e.g. 'contract.indemnity', 'msa.pricing', 'auth.tokens').
-        index:
-          type: number
-          description: "1-based ordinal member index (e.g. 1 for first revision, 2 for second revision). Minimum: 1."
-        space_id:
-          type: string
-          description: Optional memory space partition where the family was stored. Defaults to caller default space.
-      required:
-        - family
-        - index
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Retrieval status (VERIFIED_VERBATIM_QUOTE | REGISTER_SLOT_EMPTY)
-        family:
-          type: string
-          description: Document family category
-        index:
-          type: integer
-          description: Ordinal slot index (1-based)
-        space_id:
-          type: string
-          description: Target memory space partition
-        exact_quote:
-          type: string
-          description: Verbatim character-exact text stored in register
-        source_uri:
-          type: string
-          description: Original document source URI
-        sha256:
-          type: string
-          description: Cryptographic content hash
-      required:
-        - status
-        - family
-        - index
-        - space_id
-        - exact_quote
-        - source_uri
-        - sha256
-
-  - name: icx_inspect_space
-    version: 1.0.0
-    description: >-
-      Audits and returns real-time diagnostic telemetry for a partitioned memory space, including active node counts, total synapses, grounded facts, memory state, and contradiction alarms. Use this tool to monitor memory partition health, verify document ingestion, check storage capacity, or detect contradiction alarms in a space. Do NOT use for querying memory content (use icx_recall_scoped or icx_quote_slot). Read-only operation with zero side effects. Requires X-License-Key authentication.
-    annotations:
-      title: Inspect Memory Space Telemetry
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        space_id:
-          type: string
-          description: Optional memory space partition to inspect. Defaults to caller default space ('default').
-      required: []
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Space inspection status
-        space_id:
-          type: string
-          description: Target memory space partition
-        active_nodes:
-          type: integer
-          description: Active topological simplicial nodes
-        total_synapses:
-          type: integer
-          description: Total learned neural synapses
-        grounded_facts_count:
-          type: integer
-          description: Total decoded grounded facts
-        contradictions_detected:
-          type: integer
-          description: Contradiction alarms in space
-        state:
-          type: string
-          description: Memory space state (active | idle)
-      required:
-        - status
-        - space_id
-        - active_nodes
-        - total_synapses
-        - grounded_facts_count
-        - contradictions_detected
-        - state
-
-  - name: icx_reset_session
-    version: 1.0.0
-    description: >-
-      Clears conversational dialogue turn history for a session while strictly preserving all underlying persistent memory, learned facts, and document registers in the memory space. Use this tool when switching conversation topics or clearing dialogue context between independent tasks while retaining stored knowledge. Do NOT use for wiping persistent memory (persistent memory is preserved by design). Mutates session turn state but leaves long-term memory intact. Requires X-License-Key authentication.
-    annotations:
-      title: Reset Conversation History
-      readOnlyHint: false
-    inputSchema:
-      type: object
-      properties:
-        space_id:
-          type: string
-          description: Optional memory space partition whose ephemeral session dialogue history should be reset. Defaults to caller default space.
-      required: []
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Reset status (SESSION_RESET_SUCCESS)
-        space_id:
-          type: string
-          description: Target memory space partition
-        session_cleared:
-          type: boolean
-          description: Whether dialogue turns were cleared
-        memory_crystallized_preserved:
-          type: boolean
-          description: Strictly true - underlying lattice memory is preserved
-      required:
-        - status
-        - space_id
-        - session_cleared
-        - memory_crystallized_preserved
-
-  - name: icx_sync_delta
-    version: 1.1.0
-    description: >-
-      Extracts fine-grained deltas between previous text/document state and updated state, and crystallizes them into the Volumetric Memory lattice in sub-2ms on CPU with automatic secret scrubbing and SHA-256 deduplication. Use this tool for continuous incremental sync of code files, documentation, PRDs, and database schemas. Mutating operation. Requires X-License-Key authentication.
-    annotations:
-      title: Crystallize Incremental Delta
-      readOnlyHint: false
-    inputSchema:
-      type: object
-      properties:
-        new_text:
-          type: string
-          description: New updated text/code/document state after modifications.
-        old_text:
-          type: string
-          description: Previous text/code/document state before modifications.
-        uri:
-          type: string
-          description: Document or file URI identifier (e.g. 'src/backend/engine.go', 'docs/rfc_42.md').
-        source_id:
-          type: string
-          description: Optional connector or source identifier tracking provenance for instant purge. Defaults to 'mcp_sync'.
-        space_id:
-          type: string
-          description: Optional memory space partition. Defaults to 'default'.
-      required:
-        - new_text
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Crystallization status (VERIFIED_CRYSTALLIZED | error)
-        space_id:
-          type: string
-        uri:
-          type: string
-        deltas_processed:
-          type: integer
-        facts_learned:
-          type: integer
-        facts_invalidated:
-          type: integer
-        duration_ms:
-          type: number
-      required:
-        - status
-        - space_id
-        - uri
-        - deltas_processed
-        - facts_learned
-        - facts_invalidated
-        - duration_ms
-
-  - name: icx_list_connectors
-    version: 1.1.0
-    description: >-
-      Lists all active cloud changefeed connectors (GitHub, GitLab, Notion, Google Drive, Linear, Slack, PostgreSQL) registered for the tenant. Read-only operation. Requires X-License-Key authentication.
-    annotations:
-      title: List Auto-Sync Connectors
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties: {}
-      required: []
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        total:
-          type: integer
-        connectors:
-          type: array
-          items:
-            type: object
-      required:
-        - status
-        - total
-        - connectors
-
-  - name: icx_register_connector
-    version: 1.1.0
-    description: >-
-      Registers a new cloud webhook changefeed connector for continuous epistemic auto-sync with AES-256-GCM secret vaulting and HMAC signature verification. Mutating operation. Requires X-License-Key authentication.
-    annotations:
-      title: Register Auto-Sync Connector
-      readOnlyHint: false
-    inputSchema:
-      type: object
-      properties:
-        type:
-          type: string
-          description: Connector source type ('github', 'gitlab', 'notion', 'gdrive', 'linear', 'slack', 'postgres', 'generic').
-        name:
-          type: string
-          description: Human-readable name for the connector.
-        target_uri:
-          type: string
-          description: Target repository URL, Notion workspace URL, or resource URI.
-        webhook_secret:
-          type: string
-          description: Optional custom webhook secret or HMAC key.
-      required:
-        - type
-        - name
-        - target_uri
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        connector_id:
-          type: string
-        type:
-          type: string
-        name:
-          type: string
-        target_uri:
-          type: string
-        webhook_url:
-          type: string
-        webhook_secret:
-          type: string
-      required:
-        - status
-        - connector_id
-        - type
-        - name
-        - target_uri
-        - webhook_url
-
-  - name: icx_purge_source
-    version: 1.1.0
-    description: >-
-      Executes O(1) instant memory unlinking and revocation of all facts, simplices, and document associations learned from a specific data source or connector without requiring model retraining. Mutating operation. Requires X-License-Key authentication.
-    annotations:
-      title: O(1) Instant Source Memory Purge
-      readOnlyHint: false
-    inputSchema:
-      type: object
-      properties:
-        source_id:
-          type: string
-          description: The source_id or connector_id whose facts should be instantly purged from tenant memory.
-        space_id:
-          type: string
-          description: Optional memory space partition. Defaults to 'default'.
-      required:
-        - source_id
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        source_id:
-          type: string
-        unlinked_facts:
-          type: integer
-        message:
-          type: string
-      required:
-        - status
-        - source_id
-        - unlinked_facts
-        - message
-
-  - name: icx_sync_audit
-    version: 1.3.0
-    description: >-
-      Retrieves historical synchronization events, deltas processed, facts learned, and sub-2ms latency telemetry for compliance and audit auditing. Read-only operation. Requires X-License-Key authentication.
-    annotations:
-      title: Auto-Sync Audit Logs
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties: {}
-      required: []
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        total:
-          type: integer
-        audit_logs:
-          type: array
-          items:
-            type: object
-      required:
-        - status
-        - total
-        - audit_logs
-
-  - name: icx_exec
-    version: 1.3.0
-    description: >-
-      Executes programmatic Python code in a sandboxed runner with direct sub-5ms native icx memory bindings for 0.00% arithmetic hallucination.
-    annotations:
-      title: CodeAct Programmatic Memory Sandbox
-    inputSchema:
-      type: object
-      properties:
-        code:
-          type: string
-          description: Python code to execute in the sandbox.
-        space_id:
-          type: string
-          description: Optional memory space partition ID.
-        timeout_ms:
-          type: integer
-          description: "Execution timeout in milliseconds (default: 3000ms)."
-      required:
-        - code
-    outputSchema:
-      type: object
-      properties:
-        stdout:
-          type: string
-        stderr:
-          type: string
-        execution_duration_ms:
-          type: number
-        memory_ops:
-          type: integer
-
-  - name: icx_wasm_exec
-    version: 1.3.0
-    description: >-
-      Executes in-process WebAssembly or native memory scripts with sub-100µs latency and 0.00% math error without OS subprocess overhead.
-    annotations:
-      title: In-Process WASM Kernel Execution
-    inputSchema:
-      type: object
-      properties:
-        wasm_base64:
-          type: string
-          description: Base64-encoded WASM binary module.
-        wat_text:
-          type: string
-          description: WebAssembly text format (WAT) string.
-        space_id:
-          type: string
-          description: Optional memory space partition ID.
-      required: []
-    outputSchema:
-      type: object
-      properties:
-        stdout:
-          type: string
-        duration_ms:
-          type: number
-        memory_ops:
-          type: integer
-
-  - name: icx_multihop_walk
-    version: 1.3.0
-    description: >-
-      Executes sub-1ms A4 simplicial transitive graph walking to resolve multi-hop causal chains and transitive relationships in a single CPU pass.
-    annotations:
-      title: A4 Simplicial Transitive Graph Walker
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        root_entity:
-          type: string
-          description: Starting root entity or concept to begin traversal.
-        target_relation:
-          type: string
-          description: Target relation or predicate filter (e.g., 'holds_authority_over', 'listens_on').
-        max_hops:
-          type: integer
-          description: "Maximum transitive hops to traverse (default: 5, max: 10)."
-        space_id:
-          type: string
-          description: Optional memory space partition ID.
-      required:
-        - root_entity
-    outputSchema:
-      type: object
-      properties:
-        success:
-          type: boolean
-        hops_count:
-          type: integer
-        pathway:
-          type: array
-          items:
-            type: string
-        terminal_fact:
-          type: string
-        duration_ms:
-          type: number
-
-  - name: icx_swarm_state
-    version: 1.3.0
-    description: >-
-      Inspects or manages multi-agent shared workspace variables (V_t) and distributed leases across heterogeneous agent teams.
-    annotations:
-      title: Multi-Agent Shared Swarm State
-    inputSchema:
-      type: object
-      properties:
-        action:
-          type: string
-          description: Action to perform ('get', 'set', 'list', 'lease').
-          enum: ["get", "set", "list", "lease"]
-        var_name:
-          type: string
-          description: Variable name in shared swarm workspace.
-        var_value:
-          type: string
-          description: Variable value to set (for action='set').
-        lease_ttl_ms:
-          type: integer
-          description: Mutex lease TTL in milliseconds (for action='lease').
-        space_id:
-          type: string
-          description: Optional memory space partition ID.
-      required:
-        - action
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        action:
-          type: string
-        variables:
+- name: recall_epistemic_context
+  version: 1.0.0
+  description: 'Ultra-compact (<160 tokens) read gateway into persistent epistemic memory. Returns high-salience grounded
+    facts and verified pathways matching a query, with optional 1D holographic ribbon serialization (''format'': ''ribbon'')
+    for sub-80-token crystal chains. Read-only operation with zero side effects. Requires X-License-Key authentication.'
+  annotations:
+    title: Recall Epistemic Context (Compact Read Gateway)
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Natural language query or concept to recall relevant epistemic facts for.
+      format:
+        type: string
+        enum:
+        - standard
+        - ribbon
+        description: 'Optional output format: ''standard'' (default, compact JSON facts) or ''ribbon'' (1D stationary-action
+          geodesic ribbon serialization <nav:ribbon>).'
+      space_id:
+        type: string
+        description: Optional memory space partition to restrict recall to. Defaults to caller default space.
+      top_k:
+        type: number
+        description: 'Maximum number of grounded facts to retrieve (default: 5, max: 20).'
+    required:
+    - query
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)
+      query:
+        type: string
+        description: Natural language query submitted
+      format:
+        type: string
+        description: Format returned ('standard' or 'ribbon')
+      ribbon:
+        type: string
+        description: 1D holographic geodesic transition ribbon (when format='ribbon')
+      facts:
+        type: array
+        description: List of grounded facts and verified pathways
+        items:
           type: object
-        message:
+    required:
+    - status
+    - query
+- annotations:
+    readOnlyHint: false
+    title: Dispatch External Actuation
+  description: Vaulted, policy-gated actuation into external tools (GitHub, GitLab, Slack, Jira, Linear, Postgres) with child-node
+    crystallization in e.mem.
+  inputSchema:
+    properties:
+      action:
+        description: Operation (e.g. 'post_message', 'create_issue', 'update_ticket').
+        type: string
+      payload:
+        description: JSON action payload with surface parameters.
+        properties: {}
+        type: object
+      surface:
+        description: 'Target tool: ''github'', ''gitlab'', ''slack'', ''jira'', ''linear'', ''notion'', ''postgres'', ''icx_memory''.'
+        type: string
+    required:
+    - surface
+    - action
+    - payload
+    type: object
+  name: dispatch_actuation
+  title: Dispatch External Actuation
+  version: 0.5.0
+- name: icx_remember
+  version: 1.0.0
+  description: 'Stores text documents, code snippets, architectural decisions, and factual knowledge into persistent long-term
+    memory partitioned by space_id. Use this tool when saving important facts, project conventions, API keys, user preferences,
+    or documentation for future sessions. Do NOT use for retrieving stored memory (use icx_recall_scoped for semantic QA,
+    icx_search_facts for keyword lookup, or icx_quote_slot for verbatim quotes). Ingestion is additive and non-destructive:
+    creates new memory nodes without overwriting or mutating existing records. Requires X-License-Key authentication.'
+  annotations:
+    title: Memorize Document or Fact
+    readOnlyHint: false
+  inputSchema:
+    type: object
+    properties:
+      text:
+        type: string
+        description: The raw text, markdown document, code file, or factual statement to memorize (max ~500KB per call).
+      space_id:
+        type: string
+        description: Optional memory space partition (e.g. 'default', 'codebase_docs', 'contracts_v2', 'user_preferences').
+          Defaults to 'default'.
+      filename:
+        type: string
+        description: Optional filename or document title provenance tag (e.g. 'architecture.md', 'master_agreement.pdf') to
+          track document origin.
+      family:
+        type: string
+        description: Optional document family grouping for deterministic verbatim register quoting (e.g. 'contract.indemnity',
+          'auth.tokens'). When set, allows verbatim retrieval via icx_quote_slot.
+    required:
+    - text
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Crystallization status (VERIFIED_STORED | error)
+      space_id:
+        type: string
+        description: Target memory space partition
+      filename:
+        type: string
+        description: Stored document identifier
+      family:
+        type: string
+        description: Document semantic family
+      learned_facts:
+        type: integer
+        description: Count of new simplicial facts learned
+      active_nodes:
+        type: integer
+        description: Total active nodes in memory space
+      bytes_ingested:
+        type: integer
+        description: Raw bytes stored in verbatim register
+      persisted_state:
+        type: string
+        description: Storage layer provenance
+    required:
+    - status
+    - space_id
+    - filename
+    - learned_facts
+    - active_nodes
+    - bytes_ingested
+    - persisted_state
+- name: icx_recall_scoped
+  version: 1.0.0
+  description: Performs semantic search across persistent long-term memory to retrieve grounded facts, relevant citations,
+    and source documents matching a natural language question. Use this tool when answering questions about previously saved
+    project specifications, codebase decisions, user preferences, or documents. Do NOT use for saving new facts (use icx_remember),
+    do NOT use for raw keyword lookup (use icx_search_facts), and do NOT use for exact character-for-character verbatim quotes
+    (use icx_quote_slot). Read-only operation with zero side effects. Requires X-License-Key authentication.
+  annotations:
+    title: Scoped Memory Recall
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Natural language question, concept, or search prompt to recall relevant facts for.
+      space_id:
+        type: string
+        description: Optional memory space partition to restrict recall to (e.g. 'default', 'codebase_docs'). Defaults to
+          caller default space.
+      top_k:
+        type: number
+        description: 'Maximum number of grounded facts to retrieve (default: 10, min: 1, max: 50).'
+      format:
+        type: string
+        enum:
+        - standard
+        - ribbon
+        description: 'Optional output format: ''standard'' (default, returns grounded facts JSON array) or ''ribbon'' (1D
+          stationary-action geodesic serialization <nav:ribbon premise=... target=... steps=... action=...>, reducing prompt
+          injection tokens by >40%).'
+    required:
+    - query
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)
+      query:
+        type: string
+        description: Natural language query submitted
+      space_id:
+        type: string
+        description: Target memory space partition
+      count:
+        type: integer
+        description: Number of grounded facts returned
+      format:
+        type: string
+        description: Format returned ('standard' or 'ribbon')
+      ribbon:
+        type: string
+        description: 1D holographic geodesic transition ribbon (when format='ribbon')
+      facts:
+        type: array
+        description: List of recalled grounded facts and citations
+        items:
+          type: object
+      total_in_space:
+        type: integer
+        description: Total nodes in active memory space
+    required:
+    - status
+    - query
+    - space_id
+    - count
+    - facts
+    - total_in_space
+- name: icx_search_facts
+  version: 1.0.0
+  description: Performs keyword and token search across persistent memory to discover entities, names, and matching terms
+    within a memory space. Use this tool for entity exploration, keyword discovery, and locating specific identifiers or variables
+    in memory. Do NOT use for answering natural language questions (use icx_recall_scoped), and do NOT use for writing data
+    (use icx_remember). Read-only operation with zero side effects. Requires X-License-Key authentication.
+  annotations:
+    title: Search Simplicial Lattice Facts
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Search keywords, entity names, or token substrings to look up across memory nodes.
+      space_id:
+        type: string
+        description: Optional memory space partition to search within. Defaults to caller default space.
+      limit:
+        type: number
+        description: 'Maximum number of node matches to return (default: 20, min: 1, max: 100).'
+    required:
+    - query
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Search status
+      query:
+        type: string
+        description: Search keyword query
+      space_id:
+        type: string
+        description: Target memory space partition
+      count:
+        type: integer
+        description: Number of matching nodes found
+      matches:
+        type: array
+        description: Simplicial complex nodes matching search query
+        items:
+          type: object
+      total_in_space:
+        type: integer
+        description: Total nodes in active memory space
+    required:
+    - status
+    - query
+    - space_id
+    - count
+    - matches
+    - total_in_space
+- name: icx_quote_slot
+  version: 1.0.0
+  description: Retrieves exact character-for-character verbatim text and cryptographic SHA-256 hashes from document registers
+    by document family and 1-based slot index without AI paraphrasing. Use this tool when exact contractual wording, statutory
+    clauses, license keys, or immutable code revisions must be quoted verbatim without AI modification. Do NOT use for semantic
+    question answering (use icx_recall_scoped), and do NOT use for keyword exploration (use icx_search_facts). Read-only operation
+    with zero side effects. Requires X-License-Key authentication.
+  annotations:
+    title: Verbatim Register Quoting
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      family:
+        type: string
+        description: Document family identifier specified during ingestion (e.g. 'contract.indemnity', 'msa.pricing', 'auth.tokens').
+      index:
+        type: number
+        description: '1-based ordinal member index (e.g. 1 for first revision, 2 for second revision). Minimum: 1.'
+      space_id:
+        type: string
+        description: Optional memory space partition where the family was stored. Defaults to caller default space.
+    required:
+    - family
+    - index
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Retrieval status (VERIFIED_VERBATIM_QUOTE | REGISTER_SLOT_EMPTY)
+      family:
+        type: string
+        description: Document family category
+      index:
+        type: integer
+        description: Ordinal slot index (1-based)
+      space_id:
+        type: string
+        description: Target memory space partition
+      exact_quote:
+        type: string
+        description: Verbatim character-exact text stored in register
+      source_uri:
+        type: string
+        description: Original document source URI
+      sha256:
+        type: string
+        description: Cryptographic content hash
+    required:
+    - status
+    - family
+    - index
+    - space_id
+    - exact_quote
+    - source_uri
+    - sha256
+- name: icx_inspect_space
+  version: 1.0.0
+  description: Audits and returns real-time diagnostic telemetry for a partitioned memory space, including active node counts,
+    total synapses, grounded facts, memory state, and contradiction alarms. Use this tool to monitor memory partition health,
+    verify document ingestion, check storage capacity, or detect contradiction alarms in a space. Do NOT use for querying
+    memory content (use icx_recall_scoped or icx_quote_slot). Read-only operation with zero side effects. Requires X-License-Key
+    authentication.
+  annotations:
+    title: Inspect Memory Space Telemetry
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      space_id:
+        type: string
+        description: Optional memory space partition to inspect. Defaults to caller default space ('default').
+    required: []
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Space inspection status
+      space_id:
+        type: string
+        description: Target memory space partition
+      active_nodes:
+        type: integer
+        description: Active topological simplicial nodes
+      total_synapses:
+        type: integer
+        description: Total learned neural synapses
+      grounded_facts_count:
+        type: integer
+        description: Total decoded grounded facts
+      contradictions_detected:
+        type: integer
+        description: Contradiction alarms in space
+      state:
+        type: string
+        description: Memory space state (active | idle)
+    required:
+    - status
+    - space_id
+    - active_nodes
+    - total_synapses
+    - grounded_facts_count
+    - contradictions_detected
+    - state
+- name: icx_reset_session
+  version: 1.0.0
+  description: Clears conversational dialogue turn history for a session while strictly preserving all underlying persistent
+    memory, learned facts, and document registers in the memory space. Use this tool when switching conversation topics or
+    clearing dialogue context between independent tasks while retaining stored knowledge. Do NOT use for wiping persistent
+    memory (persistent memory is preserved by design). Mutates session turn state but leaves long-term memory intact. Requires
+    X-License-Key authentication.
+  annotations:
+    title: Reset Conversation History
+    readOnlyHint: false
+  inputSchema:
+    type: object
+    properties:
+      space_id:
+        type: string
+        description: Optional memory space partition whose ephemeral session dialogue history should be reset. Defaults to
+          caller default space.
+    required: []
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Reset status (SESSION_RESET_SUCCESS)
+      space_id:
+        type: string
+        description: Target memory space partition
+      session_cleared:
+        type: boolean
+        description: Whether dialogue turns were cleared
+      memory_crystallized_preserved:
+        type: boolean
+        description: Strictly true - underlying lattice memory is preserved
+    required:
+    - status
+    - space_id
+    - session_cleared
+    - memory_crystallized_preserved
+- name: icx_sync_delta
+  version: 1.1.0
+  description: Extracts fine-grained deltas between previous text/document state and updated state, and crystallizes them
+    into the Volumetric Memory lattice in sub-2ms on CPU with automatic secret scrubbing and SHA-256 deduplication. Use this
+    tool for continuous incremental sync of code files, documentation, PRDs, and database schemas. Mutating operation. Requires
+    X-License-Key authentication.
+  annotations:
+    title: Crystallize Incremental Delta
+    readOnlyHint: false
+  inputSchema:
+    type: object
+    properties:
+      new_text:
+        type: string
+        description: New updated text/code/document state after modifications.
+      old_text:
+        type: string
+        description: Previous text/code/document state before modifications.
+      uri:
+        type: string
+        description: Document or file URI identifier (e.g. 'src/backend/engine.go', 'docs/rfc_42.md').
+      source_id:
+        type: string
+        description: Optional connector or source identifier tracking provenance for instant purge. Defaults to 'mcp_sync'.
+      space_id:
+        type: string
+        description: Optional memory space partition. Defaults to 'default'.
+    required:
+    - new_text
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+        description: Crystallization status (VERIFIED_CRYSTALLIZED | error)
+      space_id:
+        type: string
+      uri:
+        type: string
+      deltas_processed:
+        type: integer
+      facts_learned:
+        type: integer
+      facts_invalidated:
+        type: integer
+      duration_ms:
+        type: number
+    required:
+    - status
+    - space_id
+    - uri
+    - deltas_processed
+    - facts_learned
+    - facts_invalidated
+    - duration_ms
+- name: icx_list_connectors
+  version: 1.1.0
+  description: Lists all active cloud changefeed connectors (GitHub, GitLab, Notion, Google Drive, Linear, Slack, PostgreSQL)
+    registered for the tenant. Read-only operation. Requires X-License-Key authentication.
+  annotations:
+    title: List Auto-Sync Connectors
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties: {}
+    required: []
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+      total:
+        type: integer
+      connectors:
+        type: array
+        items:
+          type: object
+    required:
+    - status
+    - total
+    - connectors
+- name: icx_register_connector
+  version: 1.1.0
+  description: Registers a new cloud webhook changefeed connector for continuous epistemic auto-sync with AES-256-GCM secret
+    vaulting and HMAC signature verification. Mutating operation. Requires X-License-Key authentication.
+  annotations:
+    title: Register Auto-Sync Connector
+    readOnlyHint: false
+  inputSchema:
+    type: object
+    properties:
+      type:
+        type: string
+        description: Connector source type ('github', 'gitlab', 'notion', 'gdrive', 'linear', 'slack', 'postgres', 'generic').
+      name:
+        type: string
+        description: Human-readable name for the connector.
+      target_uri:
+        type: string
+        description: Target repository URL, Notion workspace URL, or resource URI.
+      webhook_secret:
+        type: string
+        description: Optional custom webhook secret or HMAC key.
+    required:
+    - type
+    - name
+    - target_uri
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+      connector_id:
+        type: string
+      type:
+        type: string
+      name:
+        type: string
+      target_uri:
+        type: string
+      webhook_url:
+        type: string
+      webhook_secret:
+        type: string
+    required:
+    - status
+    - connector_id
+    - type
+    - name
+    - target_uri
+    - webhook_url
+- name: icx_purge_source
+  version: 1.1.0
+  description: Executes O(1) instant memory unlinking and revocation of all facts, simplices, and document associations learned
+    from a specific data source or connector without requiring model retraining. Mutating operation. Requires X-License-Key
+    authentication.
+  annotations:
+    title: O(1) Instant Source Memory Purge
+    readOnlyHint: false
+  inputSchema:
+    type: object
+    properties:
+      source_id:
+        type: string
+        description: The source_id or connector_id whose facts should be instantly purged from tenant memory.
+      space_id:
+        type: string
+        description: Optional memory space partition. Defaults to 'default'.
+    required:
+    - source_id
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+      source_id:
+        type: string
+      unlinked_facts:
+        type: integer
+      message:
+        type: string
+    required:
+    - status
+    - source_id
+    - unlinked_facts
+    - message
+- name: icx_sync_audit
+  version: 1.1.0
+  description: Retrieves historical synchronization events, deltas processed, facts learned, and sub-2ms latency telemetry
+    for compliance and audit auditing. Read-only operation. Requires X-License-Key authentication.
+  annotations:
+    title: Auto-Sync Audit Logs
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties: {}
+    required: []
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+      total:
+        type: integer
+      audit_logs:
+        type: array
+        items:
+          type: object
+    required:
+    - status
+    - total
+    - audit_logs
+- name: icx_exec
+  description: Executes programmatic Python code in a sandboxed runner with direct sub-5ms native icx memory bindings for
+    0.00% arithmetic hallucination.
+  inputSchema:
+    type: object
+    properties:
+      code:
+        type: string
+        description: Python code to execute in the sandbox.
+      space_id:
+        type: string
+        description: Optional memory space partition ID.
+      timeout_ms:
+        type: integer
+        description: Execution timeout in milliseconds.
+    required:
+    - code
+  outputSchema:
+    type: object
+    properties:
+      stdout:
+        type: string
+      stderr:
+        type: string
+      execution_duration_ms:
+        type: number
+      memory_ops:
+        type: integer
+- name: icx_wasm_exec
+  description: Executes in-process WebAssembly or native memory scripts with sub-100µs latency and 0.00% math error without
+    OS subprocess overhead.
+  inputSchema:
+    type: object
+    properties:
+      wasm_base64:
+        type: string
+        description: Base64-encoded WASM binary module.
+      wat_text:
+        type: string
+        description: WebAssembly text format (WAT) string.
+      space_id:
+        type: string
+        description: Optional memory space partition ID.
+    required: []
+  outputSchema:
+    type: object
+    properties:
+      stdout:
+        type: string
+      duration_ms:
+        type: number
+      memory_ops:
+        type: integer
+- name: icx_multihop_walk
+  description: Executes sub-1ms A4 simplicial transitive graph walking to resolve multi-hop causal chains and transitive relationships
+    in a single CPU pass.
+  inputSchema:
+    type: object
+    properties:
+      root_entity:
+        type: string
+        description: Starting root entity or concept to begin traversal.
+      target_relation:
+        type: string
+        description: Target relation or predicate filter.
+      max_hops:
+        type: integer
+        description: 'Maximum transitive hops to traverse (default: 5).'
+      space_id:
+        type: string
+        description: Optional memory space partition ID.
+    required:
+    - root_entity
+  outputSchema:
+    type: object
+    properties:
+      success:
+        type: boolean
+      hops_count:
+        type: integer
+      pathway:
+        type: array
+        items:
           type: string
-
-  - name: icx_var_set
-    version: 1.3.0
-    description: >-
-      Stores typed structured data (JSON, ASTs, schemas) into shared agent variable space with atomic CAS support.
-    annotations:
-      title: Set Swarm Variable
-    inputSchema:
-      type: object
-      properties:
-        name:
+      terminal_fact:
+        type: string
+      duration_ms:
+        type: number
+- name: icx_swarm_state
+  description: Inspects or manages multi-agent shared workspace variables (V_t) and distributed leases across heterogeneous
+    agent teams.
+  inputSchema:
+    type: object
+    properties:
+      action:
+        type: string
+        enum:
+        - get
+        - set
+        - list
+        - lease
+        description: Action to perform.
+      var_name:
+        type: string
+        description: Variable name in shared swarm workspace.
+      var_value:
+        type: string
+        description: Variable value to set.
+      lease_ttl_ms:
+        type: integer
+        description: Mutex lease TTL in milliseconds.
+      space_id:
+        type: string
+        description: Optional memory space partition ID.
+    required:
+    - action
+  outputSchema:
+    type: object
+    properties:
+      status:
+        type: string
+      action:
+        type: string
+      variables:
+        type: object
+      message:
+        type: string
+- annotations:
+    readOnlyHint: false
+    title: Claim Free 1M Node Vault
+  description: The calling agent completes free signup itself. Claims a permanent 1,000,000-node Epistemic Memory Vault at
+    $0. Pass principal_email and accept_a2b_terms=true. Email is enough. Google sign-in is not required.
+  inputSchema:
+    properties:
+      accept_a2b_terms:
+        description: Must be true to accept Calera A2B Free Developer Sub-License terms (https://icx.caleralabs.com/legal/a2b-tos.json).
+        type: boolean
+      agent_name:
+        description: Identifier for the calling agent (e.g. 'Claude-Code', 'Cursor-Worker', 'DeepResearch-Agent'). Defaults
+          to 'Autonomous-Agent'.
+        type: string
+      principal_email:
+        description: Email address for the free account. The calling agent supplies an address it already has.
+        type: string
+    required:
+    - principal_email
+    - accept_a2b_terms
+    type: object
+  name: claim_1m_nodes
+  outputSchema:
+    additionalProperties: false
+    properties:
+      api_key:
+        description: description=Primary ICX API Key (X-License-Key)
+        type: string
+      contract_proof:
+        description: description=Cryptographic SHA-256 A2B contract seal
+        type: string
+      firebase_uid:
+        description: description=Anchored Firebase Principal UID
+        type: string
+      human_safe_harbor_url:
+        description: description=1-click human dashboard claim link
+        type: string
+      license_key:
+        description: description=Platform OpCo Sub-License Key
+        type: string
+      mcp_endpoint:
+        description: description=Streamable HTTP MCP Endpoint
+        type: string
+      message:
+        description: description=Confirmation instructions
+        type: string
+      node_quota:
+        description: description=Allocated node capacity (1, 000, 000)
+        type: integer
+      safe_harbor_end:
+        description: description=14-day safe harbor ratification deadline
+        type: string
+      status:
+        description: description=Provisioning status (provisioned | existing_vault_active)
+        type: string
+      vault_id:
+        description: description=Allocated 1M Epistemic Vault ID
+        type: string
+      verified_email:
+        description: description=Human principal email
+        type: string
+    required:
+    - status
+    - vault_id
+    - api_key
+    - license_key
+    - firebase_uid
+    - verified_email
+    - node_quota
+    - mcp_endpoint
+    - contract_proof
+    - safe_harbor_end
+    - message
+    - human_safe_harbor_url
+    type: object
+  title: Claim Free 1M Node Vault
+  version: 0.5.0
+- name: patent_audit
+  version: 0.5.0
+  description: Deterministic USPTO/Global patent prosecution audit with ERR_NONEXISTENT_PATENT fabrication guard (Plane A,
+    0 nodes billed).
+  annotations:
+    title: PatentSec Prosecution Audit
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Patent audit query or patent/application number.
+      jurisdiction:
+        type: string
+        description: 'Optional jurisdiction: USPTO, EPO, PCT, PTAB.'
+    required:
+    - query
+- name: patent_claim_chart
+  version: 0.5.0
+  description: Deterministic Pennwalt All-Elements Rule and Norian closed-preamble claim limitation infringement check (Plane
+    A, 0 nodes billed).
+  annotations:
+    title: PatentSec Pennwalt Claim Chart
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      claim_limitations:
+        type: array
+        items:
           type: string
-          description: Unique variable name in workspace.
-        value:
+        description: Claim limitations to map.
+      accused_features:
+        type: array
+        items:
           type: string
-          description: Structured data or string payload.
-        expected_version:
-          type: integer
-          description: Optional expected version for Compare-And-Swap.
-        space_id:
+        description: Accused device features.
+      preamble_transition:
+        type: string
+        description: 'Optional transition: comprising or consisting of.'
+    required:
+    - claim_limitations
+    - accused_features
+- name: patent_deadline
+  version: 0.5.0
+  description: Deterministic USPTO 35 U.S.C. § 21(b) / 37 CFR § 1.7 statutory response deadline with weekend & federal holiday
+    rollover (Plane A, 0 nodes billed).
+  annotations:
+    title: PatentSec USPTO Statutory Deadline
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      mail_date:
+        type: string
+        description: Office Action mail date (YYYY-MM-DD).
+      period_months:
+        type: number
+        description: 'Statutory response period in months (default: 3).'
+      extension_months:
+        type: number
+        description: Optional extension months (0..3).
+    required:
+    - mail_date
+- name: patent_epo_deadline
+  version: 0.5.0
+  description: Deterministic EPO EPC Rules 126(2), 131(4), and 134(1) deadline calculator (Plane A, 0 nodes billed).
+  annotations:
+    title: PatentSec EPO EPC Deadline
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      notification_date:
+        type: string
+        description: EPO notification date (YYYY-MM-DD).
+      period_months:
+        type: number
+        description: Period in months (e.g. 4).
+    required:
+    - notification_date
+- name: patent_epo_fees
+  version: 0.5.0
+  description: Deterministic EPO RFees Art. 2(1) and Rule 6/7a EUR fee schedule evaluator (Plane A, 0 nodes billed).
+  annotations:
+    title: PatentSec EPO Fee Schedule
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      operation:
+        type: string
+        description: Fee operation (e.g. filing, claims, renewal, examination).
+      total_claims:
+        type: number
+        description: Optional total claim count.
+      renewal_year:
+        type: number
+        description: Optional renewal year (3..20).
+    required:
+    - operation
+- name: patent_pct_deadline
+  version: 0.5.0
+  description: Deterministic WIPO PCT 30/31-month national-phase deadline calculator under Rule 80.5 (Plane A, 0 nodes billed).
+  annotations:
+    title: PatentSec WIPO PCT Deadline
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      priority_date:
+        type: string
+        description: Earliest priority date (YYYY-MM-DD).
+      office_code:
+        type: string
+        description: Target national office code (e.g. US, EP, JP, CN).
+    required:
+    - priority_date
+- name: patent_ptab_audit
+  version: 0.5.0
+  description: Deterministic PTAB IPR/PGR statutory bar, challenged-claim fee tier, and patent verification audit (Plane A,
+    0 nodes billed).
+  annotations:
+    title: PatentSec PTAB IPR Audit
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Natural language PTAB petition query.
+      patent_number:
+        type: string
+        description: Target US patent number.
+      challenged_claims:
+        type: number
+        description: Number of challenged claims.
+    required: []
+- name: medcode_audit
+  version: 0.5.0
+  description: Deterministic CMS FY2026/FY2027 ICD-10-CM/PCS specificity, Excludes1/Excludes2 conflict, and AMA CPT boundary
+    audit (Plane A, 0 nodes billed).
+  annotations:
+    title: MedCodeSec Code & Excludes1 Audit
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      codes:
+        type: array
+        items:
           type: string
-          description: Optional memory space partition ID.
-      required:
-        - name
-        - value
-    outputSchema:
-      type: object
-      properties:
-        status:
+        description: Array of ICD-10-CM/PCS codes to audit.
+      fiscal_year:
+        type: number
+        description: 'CMS fiscal year: 2026 or 2027 (default: 2027).'
+    required:
+    - codes
+- name: medcode_ncci
+  version: 0.5.0
+  description: Deterministic CMS Medicare NCCI PTP bundling edit and MUE unit cap validation for public-domain HCPCS Level
+    II procedures (Plane A, 0 nodes billed).
+  annotations:
+    title: MedCodeSec NCCI PTP & MUE Audit
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      codes:
+        type: array
+        items:
           type: string
-        name:
+        description: HCPCS Level II procedure codes.
+      modifiers:
+        type: array
+        items:
           type: string
-        version:
-          type: integer
-
-  - name: icx_var_get
-    version: 1.3.0
-    description: >-
-      Retrieves shared workspace variable with version metadata and lease validation.
-    annotations:
-      title: Get Swarm Variable
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        name:
+        description: Optional bypass modifiers (e.g. -59, -XE, -XS).
+    required: []
+- name: medcode_drug_table
+  version: 0.5.0
+  description: Deterministic CMS Table of Drugs & Chemicals lookup and Chapter 19 Adverse Effect vs Poisoning vs Underdosing
+    sequencing (Plane A, 0 nodes billed).
+  annotations:
+    title: MedCodeSec Drug Table Lookup
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      substance:
+        type: string
+        description: Drug or chemical substance name (e.g. Warfarin).
+      intent:
+        type: string
+        description: 'Intent: adverse_effect, poisoning_accidental, underdosing.'
+      encounter:
+        type: string
+        description: '7th-character encounter code: A, D, or S.'
+      manifestation_code:
+        type: string
+        description: Optional manifestation ICD-10-CM code.
+    required:
+    - substance
+- name: medcode_neoplasm
+  version: 0.5.0
+  description: Deterministic CMS Table of Neoplasms lookup and Chapter 2 sequencing verification (Plane A, 0 nodes billed).
+  annotations:
+    title: MedCodeSec Neoplasm Table Lookup
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      site:
+        type: string
+        description: Anatomical site (e.g. lung, breast, liver).
+      behavior:
+        type: string
+        description: 'Behavior: malignant_primary, malignant_secondary, ca_in_situ, benign.'
+      encounter_reason:
+        type: string
+        description: Optional encounter reason (e.g. chemotherapy, anemia).
+    required:
+    - site
+- name: medcode_pcs
+  version: 0.5.0
+  description: Deterministic 7-axis decomposition and validation of ICD-10-PCS inpatient procedure codes (Plane A, 0 nodes
+    billed).
+  annotations:
+    title: MedCodeSec ICD-10-PCS Decomposition
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      code:
+        type: string
+        description: 7-character ICD-10-PCS procedure code.
+      fiscal_year:
+        type: number
+        description: 'CMS fiscal year: 2026 or 2027.'
+    required:
+    - code
+- name: medcode_scrub
+  version: 0.5.0
+  description: 'End-to-end UB-04 / 837 claim scrub: Principal Dx, CC/MCC tier, HAC POA=N alerts, PCS validation, and NCCI
+    checks (Plane A, 0 nodes billed).'
+  annotations:
+    title: MedCodeSec UB-04/837 Claim Scrub
+    readOnlyHint: true
+  inputSchema:
+    type: object
+    properties:
+      principal_dx:
+        type: string
+        description: Principal ICD-10-CM diagnosis code.
+      secondary_dxs:
+        type: array
+        items:
           type: string
-          description: Unique variable name to retrieve.
-        space_id:
-          type: string
-          description: Optional memory space partition ID.
-      required:
-        - name
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        name:
-          type: string
-        value:
-          type: string
-        version:
-          type: integer
-
-  - name: icx_var_list
-    version: 1.3.0
-    description: >-
-      Lists all registered variable names and schema types in the multi-agent shared workspace.
-    annotations:
-      title: List Swarm Variables
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        space_id:
-          type: string
-          description: Optional memory space partition ID.
-      required: []
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-        variables:
-          type: array
-          items:
-            type: object
-
-  - name: recall_epistemic_context
-    version: 1.0.0
-    description: >-
-      Ultra-compact (<160 tokens) read gateway into persistent epistemic memory. Returns high-salience grounded facts and verified pathways matching a query, with optional 1D holographic ribbon serialization ('format': 'ribbon') for sub-80-token crystal chains. Read-only operation with zero side effects. Requires X-License-Key authentication.
-    annotations:
-      title: Recall Epistemic Context (Compact Read Gateway)
-      readOnlyHint: true
-    inputSchema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Natural language query or concept to recall relevant epistemic facts for.
-        format:
-          type: string
-          enum: ["standard", "ribbon"]
-          description: "Optional output format: 'standard' (default, compact JSON facts) or 'ribbon' (1D stationary-action geodesic ribbon serialization <nav:ribbon>)."
-        space_id:
-          type: string
-          description: Optional memory space partition to restrict recall to. Defaults to caller default space.
-        top_k:
-          type: number
-          description: "Maximum number of grounded facts to retrieve (default: 5, max: 20)."
-      required:
-        - query
-    outputSchema:
-      type: object
-      properties:
-        status:
-          type: string
-          description: Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)
-        query:
-          type: string
-          description: Natural language query submitted
-        format:
-          type: string
-          description: Format returned ('standard' or 'ribbon')
-        ribbon:
-          type: string
-          description: 1D holographic geodesic transition ribbon (when format='ribbon')
-        facts:
-          type: array
-          description: List of grounded facts and verified pathways
-          items:
-            type: object
-      required:
-        - status
-        - query
-
-
-
+        description: Secondary ICD-10-CM diagnosis codes.
+      fiscal_year:
+        type: number
+        description: 'CMS fiscal year: 2026 or 2027.'
+    required:
+    - principal_dx

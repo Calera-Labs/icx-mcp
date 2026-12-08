@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Calera-Labs/icx-mcp",
-  "title": "Calera Infinite Context (ICX) \u2014 Persistent Memory & Associative Recall",
-  "description": "Sub-5ms topological 4D associative memory coprocessor for LLMs and multi-agent swarms.",
+  "title": "Calera Infinite Context (ICX) — Persistent Central Memory & Deterministic Domain Brains",
+  "description": "Persistent ICX memory (1M free nodes) + deterministic PatentSec & MedCodeSec verification tools.",
   "repository": {
     "url": "https://github.com/Calera-Labs/icx-mcp",
     "source": "github"
   },
-  "version": "1.4.0",
+  "version": "0.5.0",
   "protocolVersion": "2026-07-28",
   "remotes": [
     {
