@@ -4,10 +4,10 @@
 
 name: icx-mcp
 title: Calera Infinite Context (ICX) — Persistent Central Memory & Domain Brains
-description: Persistent long-term epistemic memory (1M free nodes) + deterministic USPTO/EPO/PCT PatentSec and CMS FY2027
-  MedCodeSec verification tools (0 nodes counted for official datasets).
+description: Persistent, zero-hallucination memory for AI agents with sub-5ms recall, verbatim SHA-256 quoting, multi-hop
+  graph walks, live cloud connectors, and free PatentSec & MedCodeSec verification — 1M free nodes.
 homepage: https://icx.caleralabs.com/mcp
-icon: https://caleralabs.com/assets/calera-labs-logo.svg
+icon: https://raw.githubusercontent.com/Calera-Labs/icx-mcp/main/assets/icx-glama-thumbnail.png
 license: Apache-2.0
 publisher: Calera Labs
 tags:

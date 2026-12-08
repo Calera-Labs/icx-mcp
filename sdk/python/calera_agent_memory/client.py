@@ -184,7 +184,7 @@ class CaleraMemoryClient:
             max_depth: Maximum transitive walk depth (default: 3).
             format: Output format ('standard' for JSON facts, 'ribbon' for 1D holographic transition ribbon).
             vault_id: Optional vault namespace override.
-            target_domain: Subspace domain filter ('general', 'finsec', 'icx').
+            target_domain: Subspace domain filter ('general', 'icx', 'patentsec', 'medcodesec').
         """
         v_id = vault_id or self.vault_id or "default_vault"
         payload = {

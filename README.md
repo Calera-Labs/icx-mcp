@@ -130,7 +130,7 @@ If your environment only supports local `stdio` sub-processes:
   "mcpServers": {
     "infinite-context": {
       "command": "npx",
-      "args": ["-y", "@caleralabs/icx-mcp"],
+      "args": ["-y", "@calera/icx-mcp"],
       "env": {
         "ICX_LICENSE_KEY": "clabs_live_YOUR_KEY",
         "ICX_SPACE_ID": "default"
@@ -140,56 +140,74 @@ If your environment only supports local `stdio` sub-processes:
 }
 ```
 
+Or run the official Python stdio MCP server directly with zero Node.js dependency:
+
+```bash
+uvx --from calera-agent-memory calera-icx-mcp
+```
+
 ---
 
-### 6. Zero-Config Auto-Bridge with Calera LLM-VM (`@caleralabs/llm-vm-mcp`)
+### 6. Zero-Config Auto-Bridge with Calera LLM-VM
 
-Pair **Infinite Context (`icx-mcp`)** with **Calera LLM-VM (`llm-vm-mcp`)** to give your coding agent both an isolated execution chamber (the hands) and persistent volumetric memory (the eyes):
+Pair **Infinite Context (`@calera/icx-mcp`)** with **Calera LLM-VM** to give your coding agent both an isolated execution chamber and persistent volumetric memory:
 
 ```json
 {
   "mcpServers": {
-    "calera-llm-vm": {
-      "command": "npx",
-      "args": ["-y", "@caleralabs/llm-vm-mcp"]
-    },
     "calera-icx": {
       "command": "npx",
-      "args": ["-y", "@caleralabs/icx-mcp"]
+      "args": ["-y", "@calera/icx-mcp"]
     }
   }
 }
 ```
 
-* **Zero-Setup Auto-Bridge:** Both servers share `~/.calera/icx.env` and bind to the exact same deterministic space ID (`space_<hash>`).
-* **Instant Autonomous Funnel:** If you don't have an API key, the agent calls `claim_free_icx_tokens(email)` in `llm-vm-mcp` to claim 1,000,000 free persistent tokens. `icx-mcp` automatically hot-reloads and activates the identical memory space without needing to restart Cursor or Claude.
-* **Unified Memory Manifold:** MicroVM execution diffs, compiler errors, and test logs committed via `vm_sync_icx_memory` are immediately searchable and readable by `icx_recall_scoped`, `icx_remember`, and `icx_multihop_walk`.
+* **Zero-Setup Credential Sharing:** Automatically reads `~/.calera/icx.env` and binds to your deterministic space ID (`space_<hash>`).
+* **Instant Autonomous Onboarding:** Call `claim_1m_nodes` directly from any MCP client to provision a free **1,000,000-node** persistent vault (`$0`, no browser required).
+* **Unified Memory Manifold:** Execution diffs, compiler errors, and test logs committed via `icx_remember` or `icx_sync_delta` are immediately searchable via `icx_recall_scoped` and `icx_multihop_walk`.
 
 ---
 
-## 🛠️ Certified MCP Tools Reference (19 Tools)
+## 🛠️ Certified MCP Tools Reference (26 Core Tools + 13 Domain Brain Tools)
+
+### Core Persistent Memory, Swarm & Connector Tools (26 Tools Live on `/mcp`)
 
 | Tool | Purpose | Primary Inputs | Behavior |
 | :--- | :--- | :--- | :--- |
 | **`icx_remember`** | Stores text, code, decisions, and documentation into persistent long-term memory. | `text` (required), `space_id`, `filename`, `family` | Additive & Non-destructive |
-| **`icx_recall_scoped`** | Performs semantic search across memory to retrieve grounded facts and source citations for QA. Supports optional `format: "ribbon"` for 1D Geodesic Ribbon prompt injection. | `query` (required), `space_id`, `top_k`, `format` (optional: `standard` \| `ribbon`) | Read-only |
-| **`recall_epistemic_context`** | Ultra-compact (<160 tokens) read gateway into persistent epistemic memory. Returns high-salience grounded facts with optional 1D holographic ribbon serialization (`format: "ribbon"`). | `query` (required), `space_id`, `top_k`, `format` (optional: `standard` \| `ribbon`) | Read-only |
-| **`icx_search_facts`** | Keyword and entity search across memory nodes for lexical exploration and token lookup. | `query` (required), `space_id`, `limit` | Read-only |
-| **`icx_quote_slot`** | Retrieves exact character-for-character verbatim text and SHA-256 hashes from document registers. | `family` (required), `index` (required), `space_id` | Read-only |
+| **`icx_recall_scoped`** | Performs semantic QA inside a memory space to retrieve grounded facts and citations. Supports `format: "ribbon"`. | `query` (required), `space_id`, `top_k`, `format` (`standard` \| `ribbon`) | Read-only |
+| **`recall_epistemic_context`** | Unified recall across connected external integrations plus persistent memory with optional multi-hop depth and `<nav:ribbon>` output. | `query` (required), `space_id`, `depth`, `format` (`standard` \| `ribbon`) | Read-only |
+| **`dispatch_actuation`** | Executes a policy-gated write/action on a registered integration (GitHub, GitLab, Slack, Jira, Linear, Notion, Postgres) with tamper-evident receipts. | `surface` (required), `action` (required), `payload` (required) | Mutating |
+| **`icx_search_facts`** | Keyword and entity search across memory nodes for lexical exploration and identifier lookup. | `query` (required), `space_id`, `limit` | Read-only |
+| **`icx_quote_slot`** | Retrieves exact character-for-character verbatim text (or slice) and SHA-256 hashes from document registers. | `family` (required), `index` (required), `space_id`, `start`, `length` | Read-only |
 | **`icx_inspect_space`** | Returns diagnostic telemetry: active nodes, total synapses, grounded facts, and contradiction alarms. | `space_id` (optional) | Read-only |
-| **`icx_reset_session`** | Clears conversational turn history while preserving all underlying persistent memory. | `space_id` (optional) | Mutates session only |
-| **`icx_sync_delta`** | Extracts fine-grained text/JSON deltas and crystallizes them into the lattice in sub-2ms on CPU. | `new_text` (required), `old_text`, `uri`, `source_id`, `space_id` | Mutating Sync |
-| **`icx_list_connectors`** | Lists all active continuous changefeed connectors (GitHub, GitLab, Notion, Drive, Linear, Slack, SQL). | *None* | Read-only |
-| **`icx_register_connector`** | Registers a new cloud webhook changefeed connector with AES-256-GCM secret vaulting. | `type` (required), `name` (required), `target_uri` (required), `webhook_secret` | Mutating Sync |
-| **`icx_purge_source`** | Executes O(1) instant memory unlinking and revocation of all facts from a source without retraining. | `source_id` (required), `space_id` | Mutating Purge |
-| **`icx_sync_audit`** | Retrieves historical delta synchronization events, deltas processed, facts learned, and latency metrics. | *None* | Read-only |
-| **`icx_exec`** | Executes programmatic Python code in a sandboxed runner with direct sub-5ms native `icx` memory bindings. | `code` (required), `space_id`, `timeout_ms` | Programmatic CodeAct |
-| **`icx_wasm_exec`** | Executes in-process WebAssembly / Native memory scripts with sub-100µs latency and 0.00% math error. | `wasm_base64` or `wat_text` (required), `space_id` | Fast-Path Kernel |
-| **`icx_multihop_walk`** | Sub-1ms $A_4$ Simplicial Transitive Graph Walker for multi-hop causal chains and transitive deduction. | `start_entity` (or `root_entity`), `target_entity`, `max_hops`, `space_id` | Causal Graph Traversal |
-| **`icx_swarm_state`** | Inspects or executes atomic multi-agent shared workspace variables ($V_t$) and distributed leases. | `action` (required: `get`/`set`/`list`/`lease`), `var_name`, `space_id` | Swarm Coordination |
-| **`icx_var_set`** | Stores typed structured data (JSON, ASTs, schemas) into shared agent variable space with CAS support. | `name` (required), `value` (required), `expected_version`, `space_id` | Atomic Mutation |
-| **`icx_var_get`** | Retrieves shared workspace variable with version metadata and lease validation. | `name` (required), `space_id` | Read-only |
-| **`icx_var_list`** | Lists all registered variable names and schema types in the multi-agent shared workspace. | `space_id` (optional) | Read-only |
+| **`icx_reset_session`** | Clears conversational turn history while strictly preserving all underlying persistent memory. | `space_id` (optional) | Mutates session only |
+| **`icx_sync_delta`** | Extracts fine-grained text/code deltas and crystallizes them into the lattice in sub-2ms on CPU with secret scrubbing. | `new_text` (required), `old_text`, `uri`, `source_id`, `space_id` | Mutating Sync |
+| **`icx_list_connectors`** | Lists all active cloud changefeed connectors and remote MCP servers registered for the tenant. | *None* | Read-only |
+| **`icx_register_connector`** | Registers a cloud webhook changefeed connector or remote MCP server with AES-256-GCM secret vaulting. | `type` (required), `name` (required), `target_uri` (required), `webhook_secret`, `auth_token`, `api_key`, `default_risk` | Mutating Sync |
+| **`icx_trigger_sync`** | Triggers an on-demand active pull sync for a registered connector using vaulted credentials. | `connector_id` (required) | Mutating Sync |
+| **`icx_get_connector_document`** | Fetches the live raw text, markdown, or code of an external file, page, or issue from a connected service. | `resource_id` (required), `connector_id`, `type` | Read-only |
+| **`icx_inspect_connector_facts`** | Inspects grounded facts currently stored in memory for a specific connector or source (preview before purge). | `connector_id` (required), `limit` | Read-only |
+| **`icx_purge_source`** | **Irreversible destructive purge:** O(1) unlinking of all facts for `source_id`, deletes the connector record and vaulted secret, and sweeps orphans (`source_id='orphans'` preserves active connectors). | `source_id` (required), `space_id` | Destructive Purge |
+| **`icx_sync_audit`** | Returns historical sync events, deltas processed, facts learned, and latency telemetry for the tenant. | *None* | Read-only |
+| **`icx_exec`** | Runs sandboxed Python code with direct native `icx` memory bindings; only `print()` stdout enters LLM context. | `code` (required), `space_id`, `timeout_ms` | Programmatic CodeAct |
+| **`icx_wasm_exec`** | Executes compiled WASM bytecode or WAT text in-process with sub-millisecond startup and native memory host bindings. | `code` (required), `space_id`, `timeout_ms` | Fast-Path Kernel |
+| **`icx_multihop_walk`** | Sub-5ms multi-hop transitive graph walk (`A -> B -> C -> D`) with temporal state overrides and cycle protection. | `start_entity` (or `root_entity`), `target_entity`, `max_hops`, `space_id` | Read-only Graph Walk |
+| **`icx_swarm_state`** | Multi-agent coordination supporting atomic Compare-And-Swap (`swap`), `delete`, and distributed mutex locks (`acquire_lock` / `release_lock`). | `operation` (required), `key`, `value`, `expected_version`, `agent_id`, `space_id` | Swarm Coordination |
+| **`icx_var_set`** | Writes or overwrites a shared workspace variable for cross-agent state sharing. | `key` (required), `value` (required), `agent_id`, `space_id` | Mutating |
+| **`icx_var_get`** | Reads a single shared workspace variable with version metadata. | `key` (required), `space_id` | Read-only |
+| **`icx_var_list`** | Lists all shared workspace variable keys and metadata in a memory space. | `space_id` (optional) | Read-only |
+| **`icx_autopilot_turn`** | Pre-flight & post-flight turn helper: fetches a <300-token decision card of locked rules, learns user corrections, and checks draft claims for contradictions. | `query`, `learn_correction`, `draft_claim`, `space_id` | Read / Conditional Write |
+| **`claim_1m_nodes`** | Self-serve agent signup that provisions a permanent free **1,000,000-node** vault at `$0`. | `principal_email` (required), `accept_a2b_terms` (required), `agent_name` | Onboarding |
+| **`solve_hermeneutics`** | Deterministic biblical text and 1st-century Jewish hermeneutics analyzer (`cpa`, `middot`, `fold`, `witness`, `firewall`) grounded in curated tables. | `query` (required), `action`, `pair` | Read-only |
+
+### Complimentary Canvas Domain Brain Tools (13 Tools — 0 Private Nodes Counted)
+
+Enable on your ICX Canvas at [dashboard.caleralabs.com](https://dashboard.caleralabs.com/dashboard?domain=icx&onboarding=1&ref=github_icx_mcp) (or use immediately in zero-key mode via `pip install calera-agent-memory` → `calera-icx-mcp`):
+
+* **PatentSec (7 tools):** `patent_audit`, `patent_claim_chart`, `patent_deadline`, `patent_epo_deadline`, `patent_epo_fees`, `patent_pct_deadline`, `patent_ptab_audit`
+* **MedCodeSec (6 tools — codes only, zero PHI):** `medcode_audit`, `medcode_ncci`, `medcode_drug_table`, `medcode_neoplasm`, `medcode_pcs`, `medcode_scrub`
 
 ---
 
@@ -242,9 +260,11 @@ To ensure your autonomous agents systematically store architecture decisions, tr
 
 ---
 
-## 🔗 Related Calera MCP Servers
+## 🧠 Calera Domain Brains & Open-Weight Models
 
-* **[Calera FINSEC MCP](https://github.com/Calera-Labs/finsec-mcp):** Certified SEC EDGAR financial memory for AI agents with 0.00% statistical hallucination and cryptographic filing provenance ([Glama Hub](https://glama.ai/mcp/servers/Calera-Labs/finsec-mcp) · [Smithery](https://smithery.ai/servers/calera-labs/finsec)).
+* **[PatentSec Live Checker](https://icx.caleralabs.com/patentsec) & [`CaleraLabs/patentsec-12b-gguf`](https://huggingface.co/CaleraLabs/patentsec-12b-gguf):** Deterministic USPTO/EPO/PCT/PTAB deadline, fee, and Pennwalt claim-chart verification (`0` private ICX nodes counted).
+* **[MedCodeSec Live Checker](https://icx.caleralabs.com/medcodesec) & [`CaleraLabs/medcodesec-12b-gguf`](https://huggingface.co/CaleraLabs/medcodesec-12b-gguf):** Deterministic CMS FY2026/FY2027 ICD-10-CM/PCS, `Excludes1/2`, and Medicare NCCI audit verification (codes only, zero PHI; `0` private ICX nodes counted).
+* **[`calera-agent-memory` on PyPI](https://pypi.org/project/calera-agent-memory/):** Official Python SDK and zero-Node stdio MCP server (`calera-icx-mcp`).
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Test Suite for @caleralabs/icx-mcp stdio JSON-RPC interface and Unified Credential Bridge
+ * Test Suite for @calera/icx-mcp stdio JSON-RPC interface and Unified Credential Bridge
  */
 
 import { spawn } from 'node:child_process';
@@ -18,7 +18,7 @@ const SERVER_PATH = path.join(__dirname, '..', 'index.js');
 const CALERA_CONFIG_DIR = path.join(os.homedir(), '.calera');
 const CALERA_ENV_FILE = path.join(CALERA_CONFIG_DIR, 'icx.env');
 
-console.log('Testing @caleralabs/icx-mcp stdio JSON-RPC interface & Unified Bridge...\n');
+console.log('Testing @calera/icx-mcp stdio JSON-RPC interface & Unified Bridge...\n');
 
 // -----------------------------------------------------------------------------
 // Test 1: Unit Test resolveICXConfig
