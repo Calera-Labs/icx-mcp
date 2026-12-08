@@ -105,6 +105,9 @@ class CaleraMemoryClient:
         self.timeout = timeout
         self.lattice = LatticeAPI(self)
         self.spaces = SpacesAPI(self)
+        self.patentsec = PatentSecAPI(self)
+        self.medcodesec = MedCodeSecAPI(self)
+        self.packs = DomainPacksAPI(self)
 
     def _request(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Perform a JSON HTTP POST request with proper authentication."""
@@ -112,11 +115,10 @@ class CaleraMemoryClient:
         data = json.dumps(payload).encode("utf-8")
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "CaleraAgentMemory-Python/0.4.1",
+            "User-Agent": "CaleraAgentMemory-Python/0.5.0",
         }
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-            headers["X-License-Key"] = self.api_key
 
         req = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
@@ -220,6 +222,83 @@ class CaleraMemoryClient:
             "target": target,
         }
         return self._request("/v1/lattice/geodesic", payload)
+
+
+class DomainPacksAPI:
+    """Enable/disable complimentary Calera-Managed Domain Brains (0 private nodes counted)."""
+
+    def __init__(self, client: "CaleraMemoryClient"):
+        self._client = client
+
+    def enable(self, slug: str) -> Dict[str, Any]:
+        """Enable a Domain Brain (`patentsec` or `medcodesec`) on your unified ICX workspace."""
+        return self._client._request(f"/v1/workspace/packs/{slug.strip().lower()}/enable", {"auto_enabled": True})
+
+    def disable(self, slug: str) -> Dict[str, Any]:
+        """Disable a Domain Brain on your unified ICX workspace."""
+        return self._client._request(f"/v1/workspace/packs/{slug.strip().lower()}/disable", {})
+
+
+class PatentSecAPI:
+    """Deterministic USPTO/WIPO PCT/EPO/Pennwalt PatentSec verification client (0 nodes billed)."""
+
+    def __init__(self, client: "CaleraMemoryClient"):
+        self._client = client
+
+    def deadline(self, mail_date: str, period_months: int = 3, extension_months: int = 0) -> Dict[str, Any]:
+        return self._client._request(
+            "/v1/patent/deadline",
+            {"mail_date": mail_date, "period_months": period_months, "extension_months": extension_months},
+        )
+
+    def pct_deadline(self, priority_date: str, office_code: str = "EP", receiving_office: str = "RO/US") -> Dict[str, Any]:
+        return self._client._request(
+            "/v1/patent/pct/deadline",
+            {"priority_date": priority_date, "office_code": office_code, "receiving_office": receiving_office},
+        )
+
+    def claim_chart(
+        self,
+        claim_limitations: List[str],
+        accused_features: List[str],
+        preamble_transition: str = "comprising",
+    ) -> Dict[str, Any]:
+        return self._client._request(
+            "/v1/patent/claim_chart",
+            {
+                "claim_number": 1,
+                "mode": "all_elements_rule",
+                "claim_limitations": claim_limitations,
+                "accused_features": accused_features,
+                "preamble_transition": preamble_transition,
+            },
+        )
+
+
+class MedCodeSecAPI:
+    """Deterministic CMS FY2026/FY2027 MedCodeSec verification client (codes only, zero PHI)."""
+
+    def __init__(self, client: "CaleraMemoryClient"):
+        self._client = client
+
+    def audit(self, codes: List[str], fiscal_year: int = 2027) -> Dict[str, Any]:
+        from .mcp_server import detect_phi
+
+        phi = detect_phi(codes)
+        if phi:
+            return {"status": "ERROR", "error": f"phi_blocked_client_side: detected {phi}. Submit codes only."}
+        return self._client._request("/v1/medcode/audit", {"codes": codes, "fiscal_year": fiscal_year})
+
+    def ncci(self, codes: List[str]) -> Dict[str, Any]:
+        from .mcp_server import detect_phi
+
+        phi = detect_phi(codes)
+        if phi:
+            return {"status": "ERROR", "error": f"phi_blocked_client_side: detected {phi}. Submit HCPCS codes only."}
+        return self._client._request("/v1/medcode/ncci", {"codes": codes})
+
+    def pcs(self, code: str, fiscal_year: int = 2027) -> Dict[str, Any]:
+        return self._client._request("/v1/medcode/pcs", {"code": code.strip().upper(), "fiscal_year": fiscal_year})
 
 
 # Canonical alias for streamlined developer ergonomics

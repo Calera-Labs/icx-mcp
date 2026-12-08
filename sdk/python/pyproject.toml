@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "calera-agent-memory"
-version = "0.4.1"
-description = "Plug-and-play topological memory substrate for LLMs, LangChain, and autonomous agent swarms."
+version = "0.5.0"
+description = "Unified Calera ICX Central Memory SDK & built-in MCP server (calera-icx-mcp) with deterministic PatentSec & MedCodeSec verification."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
@@ -21,13 +21,20 @@ keywords = [
     "stationary-action",
     "langchain",
     "crewai",
-    "infinite-context"
+    "infinite-context",
+    "patentsec",
+    "medcodesec",
+    "zero-hallucination"
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+
+[project.scripts]
+calera-icx-mcp = "calera_agent_memory.mcp_server:main"
+icx-mcp = "calera_agent_memory.mcp_server:main"
 
 [project.urls]
 Homepage = "https://icx.caleralabs.com"

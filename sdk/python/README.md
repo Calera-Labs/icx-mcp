@@ -54,6 +54,35 @@ print(trajectory["ribbon"])
 
 ---
 
+## Built-In MCP Server (`calera-icx-mcp`)
+
+Run the official PyPI ICX MCP server directly in Claude Desktop, Cursor, Antigravity, or VS Code — zero Node.js required:
+
+```bash
+pip install calera-agent-memory
+calera-icx-mcp
+
+# Or one-line via uvx (zero install)
+uvx --from calera-agent-memory calera-icx-mcp
+```
+
+- **Zero-Key Mode:** Immediately exposes live deterministic PatentSec (USPTO/PCT/Pennwalt) & MedCodeSec (CMS FY2027 ICD-10/NCCI/PCS, codes only, zero PHI) tools plus `icx_claim_free_account`.
+- **Unified ICX Mode (`ICX_API_KEY` set):** Connects to `https://icx.caleralabs.com/mcp` for `1,000,000` free private memory nodes + enabled Domain Brains (`0` nodes counted for official statutory/CMS datasets).
+
+## Deterministic PatentSec & MedCodeSec Helpers
+
+```python
+from calera_agent_memory import CaleraMemoryClient
+
+client = CaleraMemoryClient()
+print(client.patentsec.deadline("2026-04-04", period_months=3))
+print(client.medcodesec.audit(["I42.0", "J20.9", "J40", "Z99.FAKE", "99213"], fiscal_year=2027))
+```
+
+Pair with open-weight Calera Bedrock models on Hugging Face:
+- [CaleraLabs/patentsec-12b-gguf](https://huggingface.co/CaleraLabs/patentsec-12b-gguf) (`icx.caleralabs.com/patentsec`)
+- [CaleraLabs/medcodesec-12b-gguf](https://huggingface.co/CaleraLabs/medcodesec-12b-gguf) (`icx.caleralabs.com/medcodesec`)
+
 ## Key Advantages
 - **Sub-5ms Recall:** $O(1)$ topological graph retrieval instead of slow vector database linear scans.
 - **1D Holographic Ribbon:** Stationary-action shortest path serialization reduces prompt memory injection from 2,000+ tokens to an 80-token crystal chain.

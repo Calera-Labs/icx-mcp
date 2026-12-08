@@ -8,7 +8,14 @@
 [![RULER Score](https://img.shields.io/badge/RULER_MRCR_v2-96.28%25_(466%2F484)-emerald.svg)](https://icx.caleralabs.com/paper)
 [![Latency](https://img.shields.io/badge/Recall_Latency-Sub--5ms_Topological-purple.svg)](https://icx.caleralabs.com)
 
-Official **Model Context Protocol (MCP)** connector for **Calera Labs Infinite Context (ICX)**. Connects AI agents (Claude Desktop, Cursor, VS Code, Zed, and custom autonomous swarms) directly to persistent, sub-quadratic topological memory on the **Volumetric Lattice Network**.
+Official **Model Context Protocol (MCP)** connector (`v0.5.0`) for **Calera Labs Infinite Context (ICX)** — persistent central memory (`1,000,000` free private nodes) plus complimentary deterministic **PatentSec** (USPTO/EPO/PCT/PTAB & Pennwalt claim charts) and **MedCodeSec** (CMS FY2026/FY2027 ICD-10-CM/PCS, `Excludes1/2`, Medicare NCCI, codes only / zero PHI) Domain Brains (`0` private nodes counted for official statutory/CMS datasets).
+
+- **Streamable HTTP MCP:** `https://icx.caleralabs.com/mcp` (`/.well-known/mcp.json`, 31 tools)
+- **PyPI SDK & Built-In MCP (`v0.5.0`):** `pip install calera-agent-memory` (`calera-icx-mcp` / `uvx --from calera-agent-memory calera-icx-mcp`)
+- **npm Stdio Bridge (`v0.5.0`):** `npx -y @calera/icx-mcp`
+- **Live Zero-Signup Checkers:** [PatentSec Checker](https://icx.caleralabs.com/patentsec) · [MedCodeSec Checker](https://icx.caleralabs.com/medcodesec)
+- **Open-Weight Bedrock Models (Hugging Face):** [`PatentSec-12B`](https://huggingface.co/CaleraLabs/patentsec-12b-gguf) · [`MedCodeSec-12B`](https://huggingface.co/CaleraLabs/medcodesec-12b-gguf)
+- **Unified ICX Account & Free Key:** [dashboard.caleralabs.com](https://dashboard.caleralabs.com/dashboard?domain=icx&onboarding=1&ref=github_icx_mcp)
 
 > **"Context Without Limits. Memory Without Loss."**
 
