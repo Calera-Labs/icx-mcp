@@ -2,8 +2,7 @@
 
 [![MCP Registry](https://img.shields.io/badge/MCP-Registry_Indexed-blue.svg)](https://registry.modelcontextprotocol.io)
 [![Smithery](https://img.shields.io/badge/Smithery-calera--labs%2Ficx--mcp-orange.svg)](https://smithery.ai/servers/calera-labs/icx-mcp)
-[![Glama MCP](https://glama.ai/mcp/servers/Calera-Labs/icx-mcp/badge)](https://glama.ai/mcp/servers/Calera-Labs/icx-mcp)
-[![Glama MCP Score](https://glama.ai/mcp/servers/Calera-Labs/icx-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Calera-Labs/icx-mcp)
+[![Glama MCP Connector Score](https://glama.ai/mcp/connectors/io.github.Calera-Labs/icx-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Calera-Labs/icx-mcp)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![RULER Score](https://img.shields.io/badge/RULER_MRCR_v2-96.28%25_(466%2F484)-emerald.svg)](https://icx.caleralabs.com/paper)
 [![Latency](https://img.shields.io/badge/Recall_Latency-Sub--5ms_Topological-purple.svg)](https://icx.caleralabs.com)
@@ -235,6 +234,7 @@ To ensure your autonomous agents systematically store architecture decisions, tr
 
 * **Product Landing Page:** [https://icx.caleralabs.com](https://icx.caleralabs.com)
 * **Interactive MCP Documentation:** [https://icx.caleralabs.com/mcp-docs](https://icx.caleralabs.com/mcp-docs)
+* **Official Glama MCP Connector:** [https://glama.ai/mcp/connectors/io.github.Calera-Labs/icx-mcp](https://glama.ai/mcp/connectors/io.github.Calera-Labs/icx-mcp)
 * **Scientific Research Paper:** [https://icx.caleralabs.com/paper](https://icx.caleralabs.com/paper)
 * **Universal Dashboard & Keys:** [https://dashboard.caleralabs.com](https://dashboard.caleralabs.com)
 
