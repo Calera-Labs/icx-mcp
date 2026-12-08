@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "name": "icx-mcp",
-  "title": "Calera Infinite Context (ICX) \u2014 Persistent Central Memory & Domain Brains",
+  "title": "Calera Infinite Context (ICX) — Persistent Central Memory & Domain Brains",
   "vendor": "Calera Labs",
   "maintainers": [
     "CaseyYahbara",
@@ -11,7 +11,7 @@
   "privacyPolicy": "https://caleralabs.com/privacy",
   "documentation": "https://icx.caleralabs.com/mcp-docs",
   "license": "Apache-2.0",
-  "description": "Persistent long-term epistemic memory (1M free nodes) + deterministic USPTO/EPO/PCT PatentSec and CMS FY2027 MedCodeSec verification tools (0 nodes counted for official datasets).",
+  "description": "Persistent, zero-hallucination memory for AI agents with sub-5ms recall, verbatim SHA-256 quoting, multi-hop graph walks, live cloud connectors, and free PatentSec & MedCodeSec verification — 1M free nodes.",
   "version": "1.4.1",
   "protocolVersion": "2026-07-28",
   "stateless": true,
@@ -31,70 +31,84 @@
     {
       "name": "recall_epistemic_context",
       "version": "1.0.0",
-      "description": "Ultra-compact (<160 tokens) read gateway into persistent epistemic memory. Returns high-salience grounded facts and verified pathways matching a query, with optional 1D holographic ribbon serialization ('format': 'ribbon') for sub-80-token crystal chains. Read-only operation with zero side effects. Requires X-License-Key authentication.",
+      "description": "Performs unified semantic recall across BOTH connected external integrations (GitHub, GitLab, Slack, Jira, Linear, Notion, PostgreSQL) and persistent ICX memory in a single read-only call, with optional multi-hop depth and token-saving 'ribbon' output. Use this tool when searching across external tool activity plus memory together, or when you want a compact linear premise-to-conclusion chain (format='ribbon') to minimize prompt tokens. Do NOT use for focused QA inside a single saved memory space (use icx_recall_scoped), exact keyword or identifier matching (use icx_search_facts), character-for-character verbatim document excerpts (use icx_quote_slot), or tracing a known start_entity to target_entity path (use icx_multihop_walk). Read-only with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Recall Epistemic Context (Compact Read Gateway)",
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "title": "Recall Unified Epistemic Context"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
-          "query": {
-            "type": "string",
-            "description": "Natural language query or concept to recall relevant epistemic facts for."
+          "depth": {
+            "description": "Optional multi-hop relation traversal depth (integer 1-5, default: 2). Increase to 3-5 when linking facts across multiple connected tools.",
+            "type": "number"
           },
           "format": {
-            "type": "string",
+            "description": "Output format: 'standard' (default) returns full grounded fact objects with source provenance and confidence scores; 'ribbon' returns a condensed linear '<nav:ribbon>' fact chain that cuts prompt token usage for multi-fact synthesis.",
             "enum": [
               "standard",
               "ribbon"
             ],
-            "description": "Optional output format: 'standard' (default, compact JSON facts) or 'ribbon' (1D stationary-action geodesic ribbon serialization <nav:ribbon>)."
+            "type": "string"
+          },
+          "query": {
+            "description": "Natural language question, topic, or incident query to search across connected external tools and persistent memory.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition to restrict recall to. Defaults to caller default space."
-          },
-          "top_k": {
-            "type": "number",
-            "description": "Maximum number of grounded facts to retrieve (default: 5, max: 20)."
+            "description": "Optional memory space partition to restrict recall to (e.g. 'default', 'incidents', 'codebase_docs'). Defaults to the caller's active space.",
+            "type": "string"
           }
         },
         "required": [
           "query"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)"
+          "connected_surfaces": {
+            "description": "description=Connected tools traversed (github, slack, etc.)",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "duration_ms": {
+            "description": "description=Sub-5ms execution latency",
+            "type": "number"
+          },
+          "geodesic_ribbon": {
+            "description": "description=Optional 1D Geodesic Ribbon prompt injection (when format=ribbon)",
+            "type": "string"
           },
           "query": {
-            "type": "string",
-            "description": "Natural language query submitted"
+            "description": "description=Query executed",
+            "type": "string"
           },
-          "format": {
-            "type": "string",
-            "description": "Format returned ('standard' or 'ribbon')"
+          "ribbon_tokens": {
+            "description": "description=Token count of the serialized ribbon",
+            "type": "integer"
           },
-          "ribbon": {
-            "type": "string",
-            "description": "1D holographic geodesic transition ribbon (when format='ribbon')"
+          "space_id": {
+            "description": "description=Memory space partition",
+            "type": "string"
           },
-          "facts": {
-            "type": "array",
-            "description": "List of grounded facts and verified pathways",
-            "items": {
-              "type": "object"
-            }
+          "status": {
+            "description": "description=Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)",
+            "type": "string"
           }
         },
         "required": [
           "status",
-          "query"
-        ]
+          "query",
+          "connected_surfaces",
+          "duration_ms"
+        ],
+        "type": "object"
       }
     },
     {
@@ -102,20 +116,30 @@
         "readOnlyHint": false,
         "title": "Dispatch External Actuation"
       },
-      "description": "Vaulted, policy-gated actuation into external tools (GitHub, GitLab, Slack, Jira, Linear, Postgres) with child-node crystallization in e.mem.",
+      "description": "Executes a policy-gated write or action against a connected external service (GitHub, GitLab, Slack, Jira, Linear, Notion, PostgreSQL) or ICX memory using the tenant's vaulted connector credentials, and automatically records a tamper-evident execution receipt in persistent memory. Side effects: mutates state in the target external service and stores an audit record; large external responses (> 2 KB) are vaulted automatically and returned with a summary plus crate_family/quote_slot pointers for verbatim retrieval via icx_quote_slot. Use this tool only when taking an external action on a registered integration. Do NOT use for read-only lookups (use recall_epistemic_context or icx_recall_scoped), saving local memory notes (use icx_remember), or connecting a new integration (use icx_register_connector). Mutating operation. Requires X-License-Key authentication.",
       "inputSchema": {
         "properties": {
           "action": {
-            "description": "Operation (e.g. 'post_message', 'create_issue', 'update_ticket').",
+            "description": "Concrete operation name supported by the target surface (e.g. GitHub: 'create_issue', 'add_comment'; Slack: 'post_message'; Jira/Linear: 'create_issue', 'update_ticket'; Notion: 'create_page'; Postgres: 'execute_query').",
             "type": "string"
           },
           "payload": {
-            "description": "JSON action payload with surface parameters.",
+            "description": "JSON object of action-specific parameters required by the target surface (e.g. Slack post_message: {\"channel\":\"#ops\",\"text\":\"Deploy verified\"}; GitHub create_issue: {\"repo\":\"org/repo\",\"title\":\"Bug\",\"body\":\"Details\"}; Jira update_ticket: {\"issue_key\":\"OPS-42\",\"status\":\"Done\"}).",
             "properties": {},
             "type": "object"
           },
           "surface": {
-            "description": "Target tool: 'github', 'gitlab', 'slack', 'jira', 'linear', 'notion', 'postgres', 'icx_memory'.",
+            "description": "Target connected integration surface to actuate. Must match a connector already registered for this tenant (check with icx_list_connectors).",
+            "enum": [
+              "github",
+              "gitlab",
+              "slack",
+              "jira",
+              "linear",
+              "notion",
+              "postgres",
+              "icx_memory"
+            ],
             "type": "string"
           }
         },
@@ -128,74 +152,147 @@
       },
       "name": "dispatch_actuation",
       "title": "Dispatch External Actuation",
-      "version": "0.5.0"
+      "version": "0.5.0",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "description=Action executed",
+            "type": "string"
+          },
+          "action_result": {
+            "additionalProperties": true,
+            "description": "description=Response from external service (small payloads <= 2KB)",
+            "type": "object"
+          },
+          "bytes_total": {
+            "description": "description=Total uncompressed payload size in bytes",
+            "type": "integer"
+          },
+          "crate_family": {
+            "description": "description=QuoteRegister family for retrieving full payload via icx_quote_slot",
+            "type": "string"
+          },
+          "crystallized_node": {
+            "description": "description=SimplexDelta child-node crystallized in e.mem",
+            "type": "string"
+          },
+          "data": {
+            "description": "description=Alias for result payload for small responses"
+          },
+          "duration_ms": {
+            "description": "description=Execution latency in milliseconds",
+            "type": "number"
+          },
+          "provenance_hash": {
+            "description": "description=SHA-256 cryptographic provenance seal",
+            "type": "string"
+          },
+          "quote_family": {
+            "description": "description=Alias for crate_family for QuoteRegister retrieval",
+            "type": "string"
+          },
+          "quote_slot": {
+            "description": "description=1-based slot index in QuoteRegister (always 1 for vaulted actuation)",
+            "type": "integer"
+          },
+          "result": {
+            "description": "description=Raw result payload or data object for small payloads"
+          },
+          "status": {
+            "description": "description=Actuation status (VERIFIED_ACTUATED | SUCCESS | VAULTED_INTO_SLOT | FAILED | POLICY_REFUSAL | ERROR)",
+            "type": "string"
+          },
+          "summary": {
+            "description": "description=Concise abstract summary of vaulted fat payload (< 500 bytes response)",
+            "type": "string"
+          },
+          "surface": {
+            "description": "description=Target surface actuated",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "surface",
+          "action",
+          "crystallized_node",
+          "provenance_hash",
+          "duration_ms"
+        ],
+        "type": "object"
+      }
     },
     {
       "name": "icx_remember",
       "version": "1.0.0",
       "description": "Stores text documents, code snippets, architectural decisions, and factual knowledge into persistent long-term memory partitioned by space_id. Use this tool when saving important facts, project conventions, API keys, user preferences, or documentation for future sessions. Do NOT use for retrieving stored memory (use icx_recall_scoped for semantic QA, icx_search_facts for keyword lookup, or icx_quote_slot for verbatim quotes). Ingestion is additive and non-destructive: creates new memory nodes without overwriting or mutating existing records. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Memorize Document or Fact",
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "title": "Memorize Document or Fact"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
-          "text": {
-            "type": "string",
-            "description": "The raw text, markdown document, code file, or factual statement to memorize (max ~500KB per call)."
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition (e.g. 'default', 'codebase_docs', 'contracts_v2', 'user_preferences'). Defaults to 'default'."
+          "family": {
+            "description": "Optional document family grouping for deterministic verbatim register quoting (e.g. 'contract.indemnity', 'auth.tokens'). When set, allows verbatim retrieval via icx_quote_slot.",
+            "type": "string"
           },
           "filename": {
-            "type": "string",
-            "description": "Optional filename or document title provenance tag (e.g. 'architecture.md', 'master_agreement.pdf') to track document origin."
+            "description": "Optional filename or document title provenance tag (e.g. 'architecture.md', 'master_agreement.pdf') to track document origin.",
+            "type": "string"
           },
-          "family": {
-            "type": "string",
-            "description": "Optional document family grouping for deterministic verbatim register quoting (e.g. 'contract.indemnity', 'auth.tokens'). When set, allows verbatim retrieval via icx_quote_slot."
+          "space_id": {
+            "description": "Optional memory space partition (e.g. 'default', 'codebase_docs', 'contracts_v2', 'user_preferences'). Defaults to 'default'.",
+            "type": "string"
+          },
+          "text": {
+            "description": "The raw text, markdown document, code file, or factual statement to memorize (max ~500KB per call).",
+            "type": "string"
           }
         },
         "required": [
           "text"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Crystallization status (VERIFIED_STORED | error)"
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Target memory space partition"
-          },
-          "filename": {
-            "type": "string",
-            "description": "Stored document identifier"
-          },
-          "family": {
-            "type": "string",
-            "description": "Document semantic family"
-          },
-          "learned_facts": {
-            "type": "integer",
-            "description": "Count of new simplicial facts learned"
-          },
           "active_nodes": {
-            "type": "integer",
-            "description": "Total active nodes in memory space"
+            "description": "description=Total active nodes in memory space",
+            "type": "integer"
           },
           "bytes_ingested": {
-            "type": "integer",
-            "description": "Raw bytes stored in verbatim register"
+            "description": "description=Raw bytes stored in verbatim register",
+            "type": "integer"
+          },
+          "family": {
+            "description": "description=Document semantic family",
+            "type": "string"
+          },
+          "filename": {
+            "description": "description=Stored document identifier",
+            "type": "string"
+          },
+          "learned_facts": {
+            "description": "description=Count of new simplicial facts learned",
+            "type": "integer"
+          },
+          "onboarding_invitation": {
+            "description": "description=Instructions to claim permanent 1M vault if in ephemeral mode",
+            "type": "string"
           },
           "persisted_state": {
-            "type": "string",
-            "description": "Storage layer provenance"
+            "description": "description=Storage layer provenance",
+            "type": "string"
+          },
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Crystallization status (VERIFIED_STORED | error)",
+            "type": "string"
           }
         },
         "required": [
@@ -206,7 +303,8 @@
           "active_nodes",
           "bytes_ingested",
           "persisted_state"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -214,74 +312,62 @@
       "version": "1.0.0",
       "description": "Performs semantic search across persistent long-term memory to retrieve grounded facts, relevant citations, and source documents matching a natural language question. Use this tool when answering questions about previously saved project specifications, codebase decisions, user preferences, or documents. Do NOT use for saving new facts (use icx_remember), do NOT use for raw keyword lookup (use icx_search_facts), and do NOT use for exact character-for-character verbatim quotes (use icx_quote_slot). Read-only operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Scoped Memory Recall",
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "title": "Scoped Memory Recall"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
           "query": {
-            "type": "string",
-            "description": "Natural language question, concept, or search prompt to recall relevant facts for."
+            "description": "Natural language question, concept, or search prompt to recall relevant facts for.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition to restrict recall to (e.g. 'default', 'codebase_docs'). Defaults to caller default space."
+            "description": "Optional memory space partition to restrict recall to (e.g. 'default', 'codebase_docs'). Defaults to caller default space.",
+            "type": "string"
           },
           "top_k": {
-            "type": "number",
-            "description": "Maximum number of grounded facts to retrieve (default: 10, min: 1, max: 50)."
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "standard",
-              "ribbon"
-            ],
-            "description": "Optional output format: 'standard' (default, returns grounded facts JSON array) or 'ribbon' (1D stationary-action geodesic serialization <nav:ribbon premise=... target=... steps=... action=...>, reducing prompt injection tokens by >40%)."
+            "description": "Maximum number of grounded facts to retrieve (default: 10, min: 1, max: 50).",
+            "type": "number"
           }
         },
         "required": [
           "query"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)"
-          },
-          "query": {
-            "type": "string",
-            "description": "Natural language query submitted"
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Target memory space partition"
-          },
           "count": {
-            "type": "integer",
-            "description": "Number of grounded facts returned"
-          },
-          "format": {
-            "type": "string",
-            "description": "Format returned ('standard' or 'ribbon')"
-          },
-          "ribbon": {
-            "type": "string",
-            "description": "1D holographic geodesic transition ribbon (when format='ribbon')"
+            "description": "description=Number of grounded facts returned",
+            "type": "integer"
           },
           "facts": {
-            "type": "array",
-            "description": "List of recalled grounded facts and citations",
+            "description": "description=List of recalled grounded facts and citations",
             "items": {
+              "additionalProperties": true,
               "type": "object"
-            }
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "query": {
+            "description": "description=Natural language query submitted",
+            "type": "string"
+          },
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Recall status (VERIFIED_RECALL | NO_GROUNDED_FACTS_FOUND)",
+            "type": "string"
           },
           "total_in_space": {
-            "type": "integer",
-            "description": "Total nodes in active memory space"
+            "description": "description=Total nodes in active memory space",
+            "type": "integer"
           }
         },
         "required": [
@@ -291,7 +377,8 @@
           "count",
           "facts",
           "total_in_space"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -299,58 +386,62 @@
       "version": "1.0.0",
       "description": "Performs keyword and token search across persistent memory to discover entities, names, and matching terms within a memory space. Use this tool for entity exploration, keyword discovery, and locating specific identifiers or variables in memory. Do NOT use for answering natural language questions (use icx_recall_scoped), and do NOT use for writing data (use icx_remember). Read-only operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Search Simplicial Lattice Facts",
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "title": "Search Simplicial Lattice Facts"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
+          "limit": {
+            "description": "Maximum number of node matches to return (default: 20, min: 1, max: 100).",
+            "type": "number"
+          },
           "query": {
-            "type": "string",
-            "description": "Search keywords, entity names, or token substrings to look up across memory nodes."
+            "description": "Search keywords, entity names, or token substrings to look up across memory nodes.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition to search within. Defaults to caller default space."
-          },
-          "limit": {
-            "type": "number",
-            "description": "Maximum number of node matches to return (default: 20, min: 1, max: 100)."
+            "description": "Optional memory space partition to search within. Defaults to caller default space.",
+            "type": "string"
           }
         },
         "required": [
           "query"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Search status"
-          },
-          "query": {
-            "type": "string",
-            "description": "Search keyword query"
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Target memory space partition"
-          },
           "count": {
-            "type": "integer",
-            "description": "Number of matching nodes found"
+            "description": "description=Number of matching nodes found",
+            "type": "integer"
           },
           "matches": {
-            "type": "array",
-            "description": "Simplicial complex nodes matching search query",
+            "description": "description=Simplicial complex nodes matching search query",
             "items": {
+              "additionalProperties": true,
               "type": "object"
-            }
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "query": {
+            "description": "description=Search keyword query",
+            "type": "string"
+          },
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Search status",
+            "type": "string"
           },
           "total_in_space": {
-            "type": "integer",
-            "description": "Total nodes in active memory space"
+            "description": "description=Total nodes in active memory space",
+            "type": "integer"
           }
         },
         "required": [
@@ -360,68 +451,93 @@
           "count",
           "matches",
           "total_in_space"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
       "name": "icx_quote_slot",
       "version": "1.0.0",
-      "description": "Retrieves exact character-for-character verbatim text and cryptographic SHA-256 hashes from document registers by document family and 1-based slot index without AI paraphrasing. Use this tool when exact contractual wording, statutory clauses, license keys, or immutable code revisions must be quoted verbatim without AI modification. Do NOT use for semantic question answering (use icx_recall_scoped), and do NOT use for keyword exploration (use icx_search_facts). Read-only operation with zero side effects. Requires X-License-Key authentication.",
+      "description": "Retrieves exact character-for-character verbatim text and cryptographic SHA-256 hashes from document registers by document family and 1-based slot index without AI paraphrasing. Optional start (0-based character offset) and length (character count) return a verbatim slice of the stored slot text. The slice is the exact stored characters, not a summary. Omit both start and length to return the whole slot. If start or length is out of range, the call errors and does not clamp. sha256 and parent_sha256 are the SHA-256 of the entire stored slot. slice_sha256 is the SHA-256 of the characters returned in exact_quote. Use this tool when exact contractual wording, statutory clauses, license keys, or immutable code revisions must be quoted verbatim without AI modification. Do NOT use for semantic question answering (use icx_recall_scoped), and do NOT use for keyword exploration (use icx_search_facts). Read-only operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Verbatim Register Quoting",
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "title": "Verbatim Register Quoting"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
           "family": {
-            "type": "string",
-            "description": "Document family identifier specified during ingestion (e.g. 'contract.indemnity', 'msa.pricing', 'auth.tokens')."
+            "description": "Document family identifier specified during ingestion (e.g. 'contract.indemnity', 'msa.pricing', 'auth.tokens').",
+            "type": "string"
           },
           "index": {
-            "type": "number",
-            "description": "1-based ordinal member index (e.g. 1 for first revision, 2 for second revision). Minimum: 1."
+            "description": "1-based ordinal member index (e.g. 1 for first revision, 2 for second revision). Minimum: 1.",
+            "type": "number"
+          },
+          "length": {
+            "description": "Optional character count beginning at start. Omit together with start to return the whole slot. A length that runs past the end of the stored text is an error. The returned text is a verbatim slice, not a summary.",
+            "type": "number"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition where the family was stored. Defaults to caller default space."
+            "description": "Optional memory space partition where the family was stored. Defaults to caller default space.",
+            "type": "string"
+          },
+          "start": {
+            "description": "Optional 0-based character offset into the stored slot. Omit together with length to return the whole slot. Out of range is an error. The returned text is a verbatim slice of the stored characters, not a summary.",
+            "type": "number"
           }
         },
         "required": [
           "family",
           "index"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Retrieval status (VERIFIED_VERBATIM_QUOTE | REGISTER_SLOT_EMPTY)"
+          "exact_quote": {
+            "description": "description=Verbatim stored characters returned. The whole slot, or the requested start/length slice. Not a summary.",
+            "type": "string"
           },
           "family": {
-            "type": "string",
-            "description": "Document family category"
+            "description": "description=Document family category",
+            "type": "string"
           },
           "index": {
-            "type": "integer",
-            "description": "Ordinal slot index (1-based)"
+            "description": "description=Ordinal slot index (1-based)",
+            "type": "integer"
           },
-          "space_id": {
-            "type": "string",
-            "description": "Target memory space partition"
-          },
-          "exact_quote": {
-            "type": "string",
-            "description": "Verbatim character-exact text stored in register"
-          },
-          "source_uri": {
-            "type": "string",
-            "description": "Original document source URI"
+          "parent_sha256": {
+            "description": "description=SHA-256 of the entire stored slot. Same value as sha256. This is the document seal.",
+            "type": "string"
           },
           "sha256": {
-            "type": "string",
-            "description": "Cryptographic content hash"
+            "description": "description=SHA-256 of the entire stored slot. Document seal. Not the slice hash.",
+            "type": "string"
+          },
+          "slice_length": {
+            "description": "description=Character count of exact_quote. Equals the stored slot length when start and length are omitted.",
+            "type": "integer"
+          },
+          "slice_sha256": {
+            "description": "description=SHA-256 of the verbatim characters returned in exact_quote.",
+            "type": "string"
+          },
+          "slice_start": {
+            "description": "description=0-based character offset of exact_quote inside the stored slot. 0 when the whole slot is returned.",
+            "type": "integer"
+          },
+          "source_uri": {
+            "description": "description=Original document source URI",
+            "type": "string"
+          },
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Retrieval status (VERIFIED_VERBATIM_QUOTE | REGISTER_SLOT_EMPTY)",
+            "type": "string"
           }
         },
         "required": [
@@ -431,8 +547,13 @@
           "space_id",
           "exact_quote",
           "source_uri",
-          "sha256"
-        ]
+          "sha256",
+          "slice_start",
+          "slice_length",
+          "parent_sha256",
+          "slice_sha256"
+        ],
+        "type": "object"
       }
     },
     {
@@ -440,49 +561,49 @@
       "version": "1.0.0",
       "description": "Audits and returns real-time diagnostic telemetry for a partitioned memory space, including active node counts, total synapses, grounded facts, memory state, and contradiction alarms. Use this tool to monitor memory partition health, verify document ingestion, check storage capacity, or detect contradiction alarms in a space. Do NOT use for querying memory content (use icx_recall_scoped or icx_quote_slot). Read-only operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Inspect Memory Space Telemetry",
-        "readOnlyHint": true
+        "readOnlyHint": true,
+        "title": "Inspect Memory Space Telemetry"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition to inspect. Defaults to caller default space ('default')."
+            "description": "Optional memory space partition to inspect. Defaults to caller default space ('default').",
+            "type": "string"
           }
         },
-        "required": []
+        "required": [],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Space inspection status"
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Target memory space partition"
-          },
           "active_nodes": {
-            "type": "integer",
-            "description": "Active topological simplicial nodes"
-          },
-          "total_synapses": {
-            "type": "integer",
-            "description": "Total learned neural synapses"
-          },
-          "grounded_facts_count": {
-            "type": "integer",
-            "description": "Total decoded grounded facts"
+            "description": "description=Active topological simplicial nodes",
+            "type": "integer"
           },
           "contradictions_detected": {
-            "type": "integer",
-            "description": "Contradiction alarms in space"
+            "description": "description=Contradiction alarms in space",
+            "type": "integer"
+          },
+          "grounded_facts_count": {
+            "description": "description=Total decoded grounded facts",
+            "type": "integer"
+          },
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
           },
           "state": {
-            "type": "string",
-            "description": "Memory space state (active | idle)"
+            "description": "description=Memory space state (active | idle)",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Space inspection status",
+            "type": "string"
+          },
+          "total_synapses": {
+            "description": "description=Total learned neural synapses",
+            "type": "integer"
           }
         },
         "required": [
@@ -493,7 +614,8 @@
           "grounded_facts_count",
           "contradictions_detected",
           "state"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -501,37 +623,37 @@
       "version": "1.0.0",
       "description": "Clears conversational dialogue turn history for a session while strictly preserving all underlying persistent memory, learned facts, and document registers in the memory space. Use this tool when switching conversation topics or clearing dialogue context between independent tasks while retaining stored knowledge. Do NOT use for wiping persistent memory (persistent memory is preserved by design). Mutates session turn state but leaves long-term memory intact. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Reset Conversation History",
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "title": "Reset Conversation History"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition whose ephemeral session dialogue history should be reset. Defaults to caller default space."
+            "description": "Optional memory space partition whose ephemeral session dialogue history should be reset. Defaults to caller default space.",
+            "type": "string"
           }
         },
-        "required": []
+        "required": [],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Reset status (SESSION_RESET_SUCCESS)"
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Target memory space partition"
+          "memory_crystallized_preserved": {
+            "description": "description=Strictly true - underlying lattice memory is preserved",
+            "type": "boolean"
           },
           "session_cleared": {
-            "type": "boolean",
-            "description": "Whether dialogue turns were cleared"
+            "description": "description=Whether dialogue turns were cleared",
+            "type": "boolean"
           },
-          "memory_crystallized_preserved": {
-            "type": "boolean",
-            "description": "Strictly true - underlying lattice memory is preserved"
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Reset status (SESSION_RESET_SUCCESS)",
+            "type": "string"
           }
         },
         "required": [
@@ -539,7 +661,8 @@
           "space_id",
           "session_cleared",
           "memory_crystallized_preserved"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -547,61 +670,67 @@
       "version": "1.1.0",
       "description": "Extracts fine-grained deltas between previous text/document state and updated state, and crystallizes them into the Volumetric Memory lattice in sub-2ms on CPU with automatic secret scrubbing and SHA-256 deduplication. Use this tool for continuous incremental sync of code files, documentation, PRDs, and database schemas. Mutating operation. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Crystallize Incremental Delta",
-        "readOnlyHint": false
+        "readOnlyHint": false,
+        "title": "Crystallize Incremental Delta"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
           "new_text": {
-            "type": "string",
-            "description": "New updated text/code/document state after modifications."
+            "description": "New updated text/code/document state after modifications. Leave empty for document deletions.",
+            "type": "string"
           },
           "old_text": {
-            "type": "string",
-            "description": "Previous text/code/document state before modifications."
-          },
-          "uri": {
-            "type": "string",
-            "description": "Document or file URI identifier (e.g. 'src/backend/engine.go', 'docs/rfc_42.md')."
+            "description": "Previous text/code/document state before modifications. Leave empty for new document additions.",
+            "type": "string"
           },
           "source_id": {
-            "type": "string",
-            "description": "Optional connector or source identifier tracking provenance for instant purge. Defaults to 'mcp_sync'."
+            "description": "Optional connector or source identifier tracking provenance for instant purge (e.g. 'github_core', 'cli_watch'). Defaults to 'mcp_sync'.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition. Defaults to 'default'."
+            "description": "Optional memory space partition. Defaults to 'default'.",
+            "type": "string"
+          },
+          "uri": {
+            "description": "Document or file URI identifier (e.g. 'src/backend/engine.go', 'docs/rfc_42.md').",
+            "type": "string"
           }
         },
         "required": [
           "new_text"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string",
-            "description": "Crystallization status (VERIFIED_CRYSTALLIZED | error)"
-          },
-          "space_id": {
-            "type": "string"
-          },
-          "uri": {
-            "type": "string"
-          },
           "deltas_processed": {
-            "type": "integer"
-          },
-          "facts_learned": {
-            "type": "integer"
-          },
-          "facts_invalidated": {
+            "description": "description=Count of fine-grained deltas extracted",
             "type": "integer"
           },
           "duration_ms": {
+            "description": "description=Sub-millisecond crystallization execution latency",
             "type": "number"
+          },
+          "facts_invalidated": {
+            "description": "description=Obsolete facts unlinked from lattice",
+            "type": "integer"
+          },
+          "facts_learned": {
+            "description": "description=New simplicial facts added to lattice",
+            "type": "integer"
+          },
+          "space_id": {
+            "description": "description=Target memory space partition",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Crystallization status (VERIFIED_CRYSTALLIZED | error)",
+            "type": "string"
+          },
+          "uri": {
+            "description": "description=File or document URI",
+            "type": "string"
           }
         },
         "required": [
@@ -612,101 +741,259 @@
           "facts_learned",
           "facts_invalidated",
           "duration_ms"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
       "name": "icx_list_connectors",
       "version": "1.1.0",
-      "description": "Lists all active cloud changefeed connectors (GitHub, GitLab, Notion, Google Drive, Linear, Slack, PostgreSQL) registered for the tenant. Read-only operation. Requires X-License-Key authentication.",
+      "description": "Lists all active cloud changefeed connectors and remote MCP servers (GitHub, GitLab, Notion, Google Drive, Linear, Slack, PostgreSQL, MCP) currently registered for the authenticated tenant, including each connector's ID, type, target URI, and sync status. Use this tool first to discover valid connector_id values before calling icx_trigger_sync, icx_inspect_connector_facts, icx_get_connector_document, dispatch_actuation, or icx_purge_source, or to avoid registering duplicate connectors. Do NOT use to add a new integration (use icx_register_connector), run a pull sync (use icx_trigger_sync), view historical sync event telemetry (use icx_sync_audit), or read facts learned from a connector (use icx_inspect_connector_facts). Takes no parameters; returns an empty connectors list when none are registered. Read-only, idempotent operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "List Auto-Sync Connectors",
-        "readOnlyHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List Auto-Sync Connectors"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {},
-        "required": []
+        "required": [],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
+          "connectors": {
+            "description": "description=Active data source connectors",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "auth_status": {
+                  "type": "string"
+                },
+                "channels": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "facts_count": {
+                  "type": "integer"
+                },
+                "has_refresh_token": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "last_sync_at": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "metadata": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "pqc_cipher_suite": {
+                  "type": "string"
+                },
+                "pqc_encrypted": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "target_channels": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "target_uri": {
+                  "type": "string"
+                },
+                "tenant_id": {
+                  "type": "string"
+                },
+                "token_expires_at": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "webhook_secret": {
+                  "type": "string"
+                },
+                "webhook_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "tenant_id",
+                "type",
+                "name",
+                "target_uri",
+                "webhook_url",
+                "status",
+                "facts_count",
+                "created_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
           "status": {
+            "description": "description=Listing status",
             "type": "string"
           },
           "total": {
+            "description": "description=Count of registered connectors",
             "type": "integer"
-          },
-          "connectors": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
           }
         },
         "required": [
           "status",
           "total",
           "connectors"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
       "name": "icx_register_connector",
       "version": "1.1.0",
-      "description": "Registers a new cloud webhook changefeed connector for continuous epistemic auto-sync with AES-256-GCM secret vaulting and HMAC signature verification. Mutating operation. Requires X-License-Key authentication.",
+      "description": "Registers a new cloud webhook changefeed connector or remote MCP server for continuous epistemic auto-sync, storing credentials in an AES-256-GCM secret vault and enabling HMAC webhook verification. Use this tool when onboarding a new external repository, workspace, database, or remote MCP server so ICX can sync its updates or expose its tools. Check icx_list_connectors first to avoid duplicate registrations. Do NOT use to trigger an immediate pull sync on an existing connector (use icx_trigger_sync after registration), submit local text diffs directly without a connector (use icx_sync_delta), execute write actions on a connected service (use dispatch_actuation), or remove an existing connector and its facts (use icx_purge_source). Mutating operation: persists connector metadata and vaulted credentials for the tenant. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Register Auto-Sync Connector",
-        "readOnlyHint": false
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Register Auto-Sync Connector"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
-          "type": {
-            "type": "string",
-            "description": "Connector source type ('github', 'gitlab', 'notion', 'gdrive', 'linear', 'slack', 'postgres', 'generic')."
+          "api_key": {
+            "description": "Optional API key credential for remote MCP servers that authenticate via the X-API-Key header (stored encrypted in the tenant vault).",
+            "type": "string"
+          },
+          "auth_token": {
+            "description": "Optional Bearer token or personal access token for authenticating active pulls or remote MCP server requests (stored encrypted in the tenant vault).",
+            "type": "string"
+          },
+          "default_risk": {
+            "description": "Optional default actuation policy risk classification for tools ingested from this connector ('read', 'write', 'money', 'irreversible'). Defaults to 'write'.",
+            "enum": [
+              "read",
+              "write",
+              "money",
+              "irreversible"
+            ],
+            "type": "string"
           },
           "name": {
-            "type": "string",
-            "description": "Human-readable name for the connector."
+            "description": "Human-readable display name for the connector (e.g. 'Acme Backend Main Repo', 'Stripe MCP Tools').",
+            "type": "string"
           },
           "target_uri": {
-            "type": "string",
-            "description": "Target repository URL, Notion workspace URL, or resource URI."
+            "description": "Target repository URL, Notion workspace URL, database connection URI, or remote MCP server HTTP endpoint (e.g. 'https://api.stripe.com/mcp').",
+            "type": "string"
+          },
+          "tools": {
+            "description": "Optional JSON string containing a JSON-RPC tools list manifest for offline or direct MCP tool registration without performing a remote HTTP fetch.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Connector source type: 'github', 'gitlab', 'notion', 'gdrive', 'linear', 'slack', 'postgres', 'mcp', or 'generic'.",
+            "enum": [
+              "github",
+              "gitlab",
+              "notion",
+              "gdrive",
+              "linear",
+              "slack",
+              "postgres",
+              "mcp",
+              "generic"
+            ],
+            "type": "string"
           },
           "webhook_secret": {
-            "type": "string",
-            "description": "Optional custom webhook secret or HMAC key."
+            "description": "Optional custom webhook secret or HMAC signing key. If omitted, a secure 256-bit secret is auto-generated and returned once in the registration response.",
+            "type": "string"
           }
         },
         "required": [
           "type",
           "name",
           "target_uri"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
-            "type": "string"
+          "cards_created": {
+            "description": "description=Lightweight Tool Cards bonded into e.mem",
+            "type": "integer"
           },
           "connector_id": {
+            "description": "description=Assigned unique connector identifier",
             "type": "string"
           },
-          "type": {
-            "type": "string"
+          "crates_stored": {
+            "description": "description=Full JSONSchema Crates stored in QuoteRegister",
+            "type": "integer"
           },
           "name": {
+            "description": "description=Connector display name",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Registration status (VERIFIED_REGISTERED)",
             "type": "string"
           },
           "target_uri": {
+            "description": "description=Target resource URI",
             "type": "string"
           },
-          "webhook_url": {
+          "tools_ingested": {
+            "description": "description=Count of MCP tools ingested into warehouse",
+            "type": "integer"
+          },
+          "type": {
+            "description": "description=Connector source type",
             "type": "string"
           },
           "webhook_secret": {
+            "description": "description=Generated or provided HMAC secret",
+            "type": "string"
+          },
+          "webhook_url": {
+            "description": "description=Cloud webhook ingest URL",
             "type": "string"
           }
         },
@@ -716,48 +1003,56 @@
           "type",
           "name",
           "target_uri",
-          "webhook_url"
-        ]
+          "webhook_url",
+          "webhook_secret"
+        ],
+        "type": "object"
       }
     },
     {
       "name": "icx_purge_source",
       "version": "1.1.0",
-      "description": "Executes O(1) instant memory unlinking and revocation of all facts, simplices, and document associations learned from a specific data source or connector without requiring model retraining. Mutating operation. Requires X-License-Key authentication.",
+      "description": "IRREVERSIBLE DESTRUCTIVE OPERATION: Instantly unlinks and revokes all learned facts and document associations attributed to a specific connector or data source in O(1), deletes that registered connector record, permanently purges its vaulted credentials, and sweeps any resulting orphaned facts from the memory space. Cannot be undone without re-registering the connector and re-ingesting its data. Pass source_id='orphans' (or 'purge-orphans') to clean up orphaned facts from previously removed connectors while leaving all active connectors intact. Preview affected facts first using icx_inspect_connector_facts and confirm the exact ID via icx_list_connectors. Do NOT use to clear conversation turn history while keeping persistent memory intact (use icx_reset_session instead), and do NOT use for incremental edits to a single document (use icx_sync_delta). Destructive mutating operation. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "O(1) Instant Source Memory Purge",
-        "readOnlyHint": false
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "O(1) Instant Source Memory Purge"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {
           "source_id": {
-            "type": "string",
-            "description": "The source_id or connector_id whose facts should be instantly purged from tenant memory."
+            "description": "The exact connector_id or source_id to permanently purge (from icx_list_connectors), or the special value 'orphans' to sweep orphaned facts while preserving active connectors.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition. Defaults to 'default'."
+            "description": "Optional memory space partition to purge within (default: 'default').",
+            "type": "string"
           }
         },
         "required": [
           "source_id"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
+          "message": {
+            "description": "description=Operational confirmation summary",
             "type": "string"
           },
           "source_id": {
+            "description": "description=Target source/connector identifier",
+            "type": "string"
+          },
+          "status": {
+            "description": "description=Purge status (VERIFIED_PURGED)",
             "type": "string"
           },
           "unlinked_facts": {
+            "description": "description=Total simplices unlinked in O(1)",
             "type": "integer"
-          },
-          "message": {
-            "type": "string"
           }
         },
         "required": [
@@ -765,226 +1060,559 @@
           "source_id",
           "unlinked_facts",
           "message"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
       "name": "icx_sync_audit",
       "version": "1.1.0",
-      "description": "Retrieves historical synchronization events, deltas processed, facts learned, and sub-2ms latency telemetry for compliance and audit auditing. Read-only operation. Requires X-License-Key authentication.",
+      "description": "Returns the synchronization audit log for the authenticated tenant, listing recorded webhook and pull-sync events with event names, deltas processed, facts learned/invalidated, timestamps, and sub-2ms latency telemetry. Retention and volume: returns all sync audit entries accumulated in memory for the caller's tenant on the active server instance in chronological order (returns total=0 and an empty audit_logs array if no syncs have run yet; takes no pagination parameters). Use this tool to verify whether recent connector syncs or webhook deliveries succeeded and inspect ingestion latency. Do NOT use to start a new pull sync (use icx_trigger_sync), submit a local text diff (use icx_sync_delta), list configured connectors (use icx_list_connectors), or inspect individual grounded facts learned from a connector (use icx_inspect_connector_facts). Read-only, idempotent operation with zero side effects. Requires X-License-Key authentication.",
       "annotations": {
-        "title": "Auto-Sync Audit Logs",
-        "readOnlyHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Auto-Sync Audit Logs"
       },
       "inputSchema": {
-        "type": "object",
         "properties": {},
-        "required": []
+        "required": [],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
+          "audit_logs": {
+            "description": "description=Historical synchronization events",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "connector_id": {
+                  "type": "string"
+                },
+                "connector_type": {
+                  "type": "string"
+                },
+                "deltas_count": {
+                  "type": "integer"
+                },
+                "deltas_processed": {
+                  "type": "integer"
+                },
+                "duration_ms": {
+                  "type": "number"
+                },
+                "event_name": {
+                  "type": "string"
+                },
+                "facts_invalidated": {
+                  "type": "integer"
+                },
+                "facts_learned": {
+                  "type": "integer"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "target_uri": {
+                  "type": "string"
+                },
+                "tenant_id": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "tenant_id",
+                "connector_id",
+                "connector_type",
+                "event_name",
+                "deltas_processed",
+                "facts_learned",
+                "facts_invalidated",
+                "duration_ms",
+                "timestamp"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
           "status": {
+            "description": "description=Audit status",
             "type": "string"
           },
           "total": {
+            "description": "description=Count of audit entries",
             "type": "integer"
-          },
-          "audit_logs": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
           }
         },
         "required": [
           "status",
           "total",
           "audit_logs"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
       "name": "icx_exec",
-      "description": "Executes programmatic Python code in a sandboxed runner with direct sub-5ms native icx memory bindings for 0.00% arithmetic hallucination.",
+      "description": "Executes a sandboxed Python script ('code') inside the target memory partition ('space_id', default 'default') within 'timeout_ms' (default 3000ms, max 5000ms), with direct native access to persistent memory via the pre-injected 'icx' object (icx.search, icx.recall, icx.quote, icx.remember, icx.stats, icx.contradictions). Only stdout written via print() is returned in the tool output, letting you aggregate, filter, or compute across large memory sets without bloating the prompt window. Use this tool for Python-based multi-step analytics, numerical aggregation, batch filtering, or custom formatting over stored memory. Do NOT use for latency-critical compiled WebAssembly loops (use icx_wasm_exec), tracing entity dependency chains (use icx_multihop_walk), simple single-question recall (use icx_recall_scoped), keyword lookup (use icx_search_facts), or saving a single note (use icx_remember). May read or mutate memory depending on whether the script calls icx.remember; terminates cleanly if timeout_ms is exceeded. Requires X-License-Key authentication.",
       "inputSchema": {
-        "type": "object",
         "properties": {
           "code": {
-            "type": "string",
-            "description": "Python code to execute in the sandbox."
+            "description": "Python script source code to run in the sandbox. Standard library modules and the pre-injected 'icx' memory client are available; call print() to emit the bounded result.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition ID."
+            "description": "Optional memory space partition to execute against (e.g. 'default', 'sec_filings_2026'). Defaults to 'default'.",
+            "type": "string"
           },
           "timeout_ms": {
-            "type": "integer",
-            "description": "Execution timeout in milliseconds."
+            "description": "Optional execution timeout in milliseconds (default: 3000, max: 5000). Execution aborts cleanly on timeout.",
+            "type": "number"
           }
         },
         "required": [
           "code"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "stdout": {
+          "error": {
+            "description": "description=Error message if execution failed",
+            "type": "string"
+          },
+          "execution_time_ms": {
+            "description": "description=Wall-clock execution time in milliseconds",
+            "type": "number"
+          },
+          "grounded_fact_count": {
+            "description": "description=Count of grounded memory facts accessed",
+            "type": "integer"
+          },
+          "memory_ops_count": {
+            "description": "description=Count of memory queries or mutations performed",
+            "type": "integer"
+          },
+          "status": {
+            "description": "description=Execution status (success | error | timeout)",
             "type": "string"
           },
           "stderr": {
+            "description": "description=Captured stderr or error trace",
             "type": "string"
           },
-          "execution_duration_ms": {
-            "type": "number"
-          },
-          "memory_ops": {
-            "type": "integer"
+          "stdout": {
+            "description": "description=Captured stdout from print() statements",
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "status",
+          "stdout",
+          "execution_time_ms",
+          "memory_ops_count",
+          "grounded_fact_count"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Execute Programmatic CodeAct Script"
       }
     },
     {
       "name": "icx_wasm_exec",
-      "description": "Executes in-process WebAssembly or native memory scripts with sub-100\u00b5s latency and 0.00% math error without OS subprocess overhead.",
+      "description": "Executes compiled WebAssembly (WASM) bytecode or WAT text in-process with direct memory host bindings (icx_search, icx_recall, icx_quote, icx_remember, icx_walk, icx_get_var, icx_set_var, icx_stats) and sub-millisecond startup. Use this tool for latency-critical deterministic data transforms or tight memory-scan loops where Python subprocess startup is too slow. Do NOT use for standard Python scripting or ad-hoc data analysis (use icx_exec instead), and do NOT use for simple single-fact reads/writes (use icx_recall_scoped or icx_remember). May read or mutate memory depending on the WASM module. Requires X-License-Key authentication.",
       "inputSchema": {
-        "type": "object",
         "properties": {
-          "wasm_base64": {
-            "type": "string",
-            "description": "Base64-encoded WASM binary module."
-          },
-          "wat_text": {
-            "type": "string",
-            "description": "WebAssembly text format (WAT) string."
-          },
-          "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition ID."
-          }
-        },
-        "required": []
-      },
-      "outputSchema": {
-        "type": "object",
-        "properties": {
-          "stdout": {
+          "code": {
+            "description": "The WASM bytecode (base64 or binary string), WAT text, or in-process ICX script to execute.",
             "type": "string"
           },
-          "duration_ms": {
+          "space_id": {
+            "description": "Optional memory space partition to execute within (default: 'default').",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "description": "Optional execution timeout in milliseconds (default: 50, max: 500).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "description": "description=Error message if execution failed",
+            "type": "string"
+          },
+          "execution_time_ms": {
+            "description": "description=Wall-clock execution time in milliseconds",
             "type": "number"
           },
-          "memory_ops": {
+          "grounded_fact_count": {
+            "description": "description=Count of grounded memory facts accessed",
             "type": "integer"
+          },
+          "memory_ops_count": {
+            "description": "description=Count of memory queries or mutations performed",
+            "type": "integer"
+          },
+          "status": {
+            "description": "description=Execution status (success | error | timeout)",
+            "type": "string"
+          },
+          "stderr": {
+            "description": "description=Captured stderr or error trace",
+            "type": "string"
+          },
+          "stdout": {
+            "description": "description=Captured stdout from print() statements",
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "status",
+          "stdout",
+          "execution_time_ms",
+          "memory_ops_count",
+          "grounded_fact_count"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "title": "Execute In-Process WebAssembly Script"
       }
     },
     {
       "name": "icx_multihop_walk",
-      "description": "Executes sub-1ms A4 simplicial transitive graph walking to resolve multi-hop causal chains and transitive relationships in a single CPU pass.",
+      "description": "Executes a single-pass sub-5ms multi-hop transitive graph traversal starting from a known entity ('start_entity' or alias 'root_entity') across stored ontology relations, tracing dependency chains (e.g. A -> B -> C -> D) and resolving temporal state overrides. Use this tool specifically when you already know the starting entity and want to trace step-by-step causal links or policy overrides to an optional 'target_entity'. Do NOT use for open-ended natural-language question answering inside a memory space (use icx_recall_scoped), unified recall across external connectors plus memory (use recall_epistemic_context), exact keyword or identifier search (use icx_search_facts), or character-for-character verbatim document excerpts (use icx_quote_slot). Edge cases: calling without either start_entity or root_entity returns a validation error; max_hops defaults to 5 when omitted or <= 0 and clamps at 20; cyclic relations are detected and avoided so walks terminate deterministically; if target_entity is unreachable within max_hops, returns resolved=false with the partial path discovered so far rather than failing. Read-only, idempotent operation with zero side effects. Requires X-License-Key authentication.",
       "inputSchema": {
-        "type": "object",
         "properties": {
-          "root_entity": {
-            "type": "string",
-            "description": "Starting root entity or concept to begin traversal."
-          },
-          "target_relation": {
-            "type": "string",
-            "description": "Target relation or predicate filter."
-          },
           "max_hops": {
-            "type": "integer",
-            "description": "Maximum transitive hops to traverse (default: 5)."
+            "description": "Optional maximum traversal depth (integer 1-20; defaults to 5 if omitted or <= 0, clamped to 20 above max).",
+            "type": "number"
+          },
+          "root_entity": {
+            "description": "Alias for start_entity. Supply either start_entity or root_entity.",
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition ID."
+            "description": "Optional memory space partition to walk within (default: 'default').",
+            "type": "string"
+          },
+          "start_entity": {
+            "description": "Starting entity identifier to walk from (e.g. 'Project Aurora', 'Contract_Jan10'). Required unless alias 'root_entity' is provided; omitting both returns an error.",
+            "type": "string"
+          },
+          "target_entity": {
+            "description": "Optional terminal target entity identifier to stop at. If omitted, traverses outward to the terminal leaf fact within max_hops.",
+            "type": "string"
+          },
+          "target_relation": {
+            "description": "Alias for target_entity.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cumulative_energy": {
+            "description": "description=Hopfield composite energy metric",
+            "type": "number"
+          },
+          "duration_ms": {
+            "description": "description=Sub-5ms execution time",
+            "type": "number"
+          },
+          "hops": {
+            "description": "description=Individual verified associative relation hops",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "a4_distance": {
+                  "type": "integer"
+                },
+                "citation_sha256": {
+                  "type": "string"
+                },
+                "citation_uri": {
+                  "type": "string"
+                },
+                "document_id": {
+                  "type": "string"
+                },
+                "fact": {
+                  "type": "string"
+                },
+                "hop_energy": {
+                  "type": "number"
+                },
+                "pathway_sha256": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "relation",
+                "target",
+                "hop_energy",
+                "fact",
+                "a4_distance"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "path": {
+            "description": "description=Sequence of entities traversed along simplicial path",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "resolved": {
+            "description": "description=True if target entity or complete chain was resolved",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "description=Walk status (success | error)",
+            "type": "string"
+          },
+          "summary": {
+            "description": "description=Human-readable causal traversal path summary",
+            "type": "string"
+          },
+          "terminal_entity": {
+            "description": "description=Terminal leaf entity identifier",
+            "type": "string"
+          },
+          "terminal_fact": {
+            "description": "description=Grounded leaf fact at chain termination",
+            "type": "string"
           }
         },
         "required": [
-          "root_entity"
-        ]
+          "status",
+          "path",
+          "hops",
+          "cumulative_energy",
+          "resolved",
+          "duration_ms",
+          "summary"
+        ],
+        "type": "object"
       },
-      "outputSchema": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "hops_count": {
-            "type": "integer"
-          },
-          "pathway": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "terminal_fact": {
-            "type": "string"
-          },
-          "duration_ms": {
-            "type": "number"
-          }
-        }
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Multi-Hop Transitive Causal Walk"
       }
     },
     {
       "name": "icx_swarm_state",
-      "description": "Inspects or manages multi-agent shared workspace variables (V_t) and distributed leases across heterogeneous agent teams.",
+      "description": "Coordinates shared state and distributed mutex locks across concurrent agents in a memory space. Use this tool specifically when you need atomic Compare-And-Swap updates (operation='swap' with expected_version), variable deletion (operation='delete'), or exclusive distributed locks (operation='acquire_lock' / 'release_lock'). For simple single-key reads, writes, or listings without CAS or locking, prefer the simpler dedicated tools: icx_var_get, icx_var_set, and icx_var_list. Lock lifecycle: call acquire_lock with a resource key and your agent_id before exclusive work, confirm status='ok' in the response, and call release_lock with the same key and agent_id when finished; locks automatically expire on lease timeout if an agent crashes. Requires X-License-Key authentication.",
       "inputSchema": {
-        "type": "object",
         "properties": {
-          "action": {
-            "type": "string",
+          "agent_id": {
+            "description": "Caller agent identifier for provenance and lock ownership (required for acquire_lock and release_lock, e.g. 'cursor_worker_1').",
+            "type": "string"
+          },
+          "expected_version": {
+            "description": "Current version integer required for atomic Compare-And-Swap (operation='swap'). Swap fails cleanly with swapped=false if another agent modified the key.",
+            "type": "number"
+          },
+          "key": {
+            "description": "Variable or lock resource key (required for get, set, swap, delete, acquire_lock, and release_lock; optional for list).",
+            "type": "string"
+          },
+          "operation": {
+            "description": "Coordination operation to perform: 'swap' (atomic CAS requiring expected_version), 'delete' (remove key), 'acquire_lock'/'release_lock' (distributed mutex lifecycle requiring key and agent_id), or 'get'/'set'/'list'.",
             "enum": [
               "get",
               "set",
+              "swap",
               "list",
-              "lease"
+              "delete",
+              "acquire_lock",
+              "release_lock"
             ],
-            "description": "Action to perform."
-          },
-          "var_name": {
-            "type": "string",
-            "description": "Variable name in shared swarm workspace."
-          },
-          "var_value": {
-            "type": "string",
-            "description": "Variable value to set."
-          },
-          "lease_ttl_ms": {
-            "type": "integer",
-            "description": "Mutex lease TTL in milliseconds."
+            "type": "string"
           },
           "space_id": {
-            "type": "string",
-            "description": "Optional memory space partition ID."
+            "description": "Optional memory space partition (default: 'default').",
+            "type": "string"
+          },
+          "value": {
+            "description": "Payload string or serialized JSON to write (required for 'set' and 'swap' operations).",
+            "type": "string"
           }
         },
         "required": [
-          "action"
-        ]
+          "operation"
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "status": {
+          "error": {
+            "description": "description=Error details if operation failed",
             "type": "string"
           },
-          "action": {
+          "operation": {
+            "description": "description=Action performed (get | set | swap | list | delete | acquire_lock | release_lock)",
             "type": "string"
+          },
+          "status": {
+            "description": "description=Operation status (ok | error)",
+            "type": "string"
+          },
+          "swapped": {
+            "description": "description=True if atomic CAS swap succeeded",
+            "type": "boolean"
+          },
+          "variable": {
+            "additionalProperties": false,
+            "description": "description=Target variable details including key, value, type, version, and TTL",
+            "properties": {
+              "created_at": {
+                "type": "string"
+              },
+              "expires_at": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "metadata": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "owner_agent": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              },
+              "value": true,
+              "version": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "key",
+              "value",
+              "type",
+              "version",
+              "created_at",
+              "updated_at"
+            ],
+            "type": [
+              "null",
+              "object"
+            ]
           },
           "variables": {
-            "type": "object"
-          },
-          "message": {
-            "type": "string"
+            "description": "description=List of variables in space for list operation",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "created_at": {
+                  "type": "string"
+                },
+                "expires_at": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "metadata": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "owner_agent": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "value": true,
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "key",
+                "value",
+                "type",
+                "version",
+                "created_at",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
           }
-        }
+        },
+        "required": [
+          "status",
+          "operation"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "title": "Multi-Agent Swarm Shared State"
       }
     },
     {
@@ -1150,7 +1778,7 @@
     {
       "name": "patent_deadline",
       "version": "1.4.1",
-      "description": "Deterministic USPTO 35 U.S.C. \u00a7 21(b) / 37 CFR \u00a7 1.7 statutory response deadline with weekend & federal holiday rollover (Plane A, 0 nodes billed).",
+      "description": "Deterministic USPTO 35 U.S.C. § 21(b) / 37 CFR § 1.7 statutory response deadline with weekend & federal holiday rollover (Plane A, 0 nodes billed).",
       "annotations": {
         "title": "PatentSec USPTO Statutory Deadline",
         "readOnlyHint": true
