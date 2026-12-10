@@ -1,0 +1,45 @@
+name: Publish @calera/icx-mcp to npm (with OIDC Provenance)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  npm-publish:
+    name: Publish @calera/icx-mcp to npmjs.org
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # MANDATORY for npm OIDC Trusted Publishing & Sigstore Provenance
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (npm 11+ for OIDC Trusted Publishing)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Upgrade npm CLI for OIDC Trusted Publisher support
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Run stdio & zero-key signup gate tests
+        run: |
+          npm test
+
+      - name: Publish @calera/icx-mcp with Sigstore Provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # Supports both npm OIDC Trusted Publishing (when NODE_AUTH_TOKEN is empty)
+          # and NPM_TOKEN secret fallback, always attaching cryptographic --provenance.
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            rm -f ~/.npmrc "$NPM_CONFIG_USERCONFIG" || true
+          fi
+          npm publish --provenance --access public

@@ -1,6 +1,6 @@
 {
   "name": "@calera/icx-mcp",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "Official Calera Labs Infinite Context (ICX) Model Context Protocol (MCP) Server with 31 Tools (18 ICX Central Memory + 7 PatentSec USPTO/EPO/PCT/PTAB + 6 MedCodeSec CMS FY2027 Domain Brains, 0 nodes counted for official datasets). PyPI equivalent: pip install calera-agent-memory (calera-icx-mcp).",
   "main": "index.js",
