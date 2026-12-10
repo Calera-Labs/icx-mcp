@@ -1,4 +1,4 @@
-name: Publish @calera/icx-mcp to npm (with OIDC Provenance)
+name: Publish @calera/icx-mcp to npm (with Sigstore Provenance)
 
 on:
   push:
@@ -11,35 +11,31 @@ jobs:
     name: Publish @calera/icx-mcp to npmjs.org
     runs-on: ubuntu-latest
     permissions:
-      id-token: write  # MANDATORY for npm OIDC Trusted Publishing & Sigstore Provenance
+      id-token: write  # MANDATORY for Sigstore Provenance Attestations
       contents: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js (npm 11+ for OIDC Trusted Publishing)
+      - name: Setup Node.js (npm 10 for NPM_TOKEN + OIDC Sigstore Provenance)
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Upgrade npm CLI for OIDC Trusted Publisher support
+      - name: Pin npm@10 (avoids npm@11 immutable-OIDC-subject bug npm/cli#9969)
         run: |
-          npm install -g npm@latest
+          npm install -g npm@10
           npm --version
 
       - name: Run stdio & zero-key signup gate tests
         run: |
           npm test
 
-      - name: Publish @calera/icx-mcp with Sigstore Provenance
+      - name: Publish @calera/icx-mcp with Sigstore Provenance & Clean 0.0.0-stage
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          # Supports both npm OIDC Trusted Publishing (when NODE_AUTH_TOKEN is empty)
-          # and NPM_TOKEN secret fallback, always attaching cryptographic --provenance.
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            rm -f ~/.npmrc "$NPM_CONFIG_USERCONFIG" || true
-          fi
           npm publish --provenance --access public
+          npm unpublish @calera/icx-mcp@0.0.0-stage || npm deprecate @calera/icx-mcp@0.0.0-stage "Internal staging build — use @calera/icx-mcp@latest" || true
