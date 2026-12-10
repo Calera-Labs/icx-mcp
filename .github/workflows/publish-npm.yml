@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       otp:
-        description: '6-digit npm 2FA authenticator OTP code'
+        description: 'Optional 6-digit npm 2FA authenticator OTP code (leave blank if token has Bypass 2FA enabled)'
         required: false
         type: string
 
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20 (bundled npm 10 for instant <4s OTP + Sigstore Provenance)
+      - name: Setup Node.js 20 (bundled npm 10 for NPM_TOKEN + Sigstore Provenance)
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -41,12 +41,13 @@ jobs:
         run: |
           CLEAN_OTP=$(printf '%s' "$NPM_OTP" | tr -d '[:space:]-')
           if [ -n "$CLEAN_OTP" ]; then
-            echo "Publishing with OTP (length=${#CLEAN_OTP}) + Sigstore Provenance..."
             npm publish --provenance --access public --otp="$CLEAN_OTP"
             npm unpublish @calera/icx-mcp@0.0.0-stage --otp="$CLEAN_OTP" || npm deprecate @calera/icx-mcp@0.0.0-stage "Internal staging build — use @calera/icx-mcp@latest" --otp="$CLEAN_OTP" || true
+          elif [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish --provenance --access public
+            npm unpublish @calera/icx-mcp@0.0.0-stage || npm deprecate @calera/icx-mcp@0.0.0-stage "Internal staging build — use @calera/icx-mcp@latest" || true
           else
             npm install -g npm@latest
             rm -f ~/.npmrc "$NPM_CONFIG_USERCONFIG" || true
-            unset NODE_AUTH_TOKEN
             npm publish --provenance --access public
           fi
