@@ -115,7 +115,7 @@ class CaleraMemoryClient:
         data = json.dumps(payload).encode("utf-8")
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "CaleraAgentMemory-Python/0.5.0",
+            "User-Agent": "CaleraAgentMemory-Python/0.5.1",
         }
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"

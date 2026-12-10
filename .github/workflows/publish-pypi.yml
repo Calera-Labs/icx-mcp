@@ -40,7 +40,8 @@ jobs:
         run: |
           twine check sdk/python/dist/*
 
-      - name: Publish to PyPI via Trusted Publishing
+      - name: Publish to PyPI via Trusted Publishing (with PEP 740 Attestations)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: sdk/python/dist/
+          attestations: true
