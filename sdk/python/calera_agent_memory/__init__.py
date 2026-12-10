@@ -4,7 +4,7 @@ from .client import CaleraMemoryClient, CaleraClient, PatentSecAPI, MedCodeSecAP
 from .langchain_memory import CaleraMemorySubstrate
 from .mcp_server import CaleraICXMCPServer
 
-__version__ = "0.5.1"
+__version__ = "0.5.2"
 __all__ = [
     "CaleraMemoryClient",
     "CaleraClient",

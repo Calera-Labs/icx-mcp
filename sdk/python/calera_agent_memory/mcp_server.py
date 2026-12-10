@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "calera-agent-memory-mcp", "version": "0.5.1"}
+SERVER_INFO = {"name": "calera-agent-memory-mcp", "version": "0.5.2"}
 SELF_SERVE_URL = "https://dashboard.caleralabs.com/dashboard?domain=icx&onboarding=1&ref=pypi_icx_mcp"
 
 PHI_PATTERNS = [
@@ -214,7 +214,7 @@ class CaleraICXMCPServer:
         status, raw = self._post(
             f"{self.api_base}{path}",
             payload,
-            {"Content-Type": "application/json", "User-Agent": "CaleraAgentMemory-MCP/0.5.1"},
+            {"Content-Type": "application/json", "User-Agent": "CaleraAgentMemory-MCP/0.5.2"},
         )
         try:
             parsed = json.loads(raw)
@@ -231,7 +231,7 @@ class CaleraICXMCPServer:
                 "Content-Type": "application/json",
                 "Accept": "application/json, text/event-stream",
                 "X-License-Key": self.api_key,
-                "User-Agent": "CaleraAgentMemory-MCP/0.5.1",
+                "User-Agent": "CaleraAgentMemory-MCP/0.5.2",
             },
         )
         if status == 402:
