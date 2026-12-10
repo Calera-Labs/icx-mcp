@@ -5,37 +5,46 @@ on:
     tags:
       - 'npm-v*'
   workflow_dispatch:
+    inputs:
+      otp:
+        description: 'Optional 6-digit npm 2FA authenticator OTP (when using NPM_TOKEN fallback)'
+        required: false
+        type: string
 
 jobs:
   npm-publish:
     name: Publish @calera/icx-mcp to npmjs.org
     runs-on: ubuntu-latest
     permissions:
-      id-token: write  # MANDATORY for Sigstore Provenance Attestations
+      id-token: write  # MANDATORY for OIDC Trusted Publishing & Sigstore Provenance
       contents: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js (npm 10 for NPM_TOKEN + OIDC Sigstore Provenance)
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Pin npm@10 (avoids npm@11 immutable-OIDC-subject bug npm/cli#9969)
-        run: |
-          npm install -g npm@10
-          npm --version
 
       - name: Run stdio & zero-key signup gate tests
         run: |
           npm test
 
-      - name: Publish @calera/icx-mcp with Sigstore Provenance & Clean 0.0.0-stage
+      - name: Publish @calera/icx-mcp with Sigstore Provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_OTP: ${{ inputs.otp }}
         run: |
-          npm publish --provenance --access public
-          npm unpublish @calera/icx-mcp@0.0.0-stage || npm deprecate @calera/icx-mcp@0.0.0-stage "Internal staging build — use @calera/icx-mcp@latest" || true
+          if [ -n "$NPM_OTP" ]; then
+            npm install -g npm@10
+            npm publish --provenance --access public --otp="$NPM_OTP"
+            npm unpublish @calera/icx-mcp@0.0.0-stage --otp="$NPM_OTP" || npm deprecate @calera/icx-mcp@0.0.0-stage "Internal staging build — use @calera/icx-mcp@latest" --otp="$NPM_OTP" || true
+          else
+            npm install -g npm@latest
+            rm -f ~/.npmrc "$NPM_CONFIG_USERCONFIG" || true
+            unset NODE_AUTH_TOKEN
+            npm publish --provenance --access public
+          fi
